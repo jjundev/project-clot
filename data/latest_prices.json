@@ -1,11 +1,24 @@
 {
-  "updated_at": "2026-11-21T07:42:19.943Z",
-  "total_items": 1049,
-  "active_items": 616,
+  "updated_at": "2026-11-22T07:24:41.017Z",
+  "total_items": 1050,
+  "active_items": 617,
   "soldout_items": 17,
   "unliked_items": 9,
   "dropped_items": 407,
   "items": [
+    {
+      "goods_no": 7430604,
+      "goods_name": "[VIP] 소프트 브러쉬드 울 머플러 [BLACK]",
+      "brand_name": "로템버",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/7430604",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-11-22T07:20:00.971Z"
+    },
     {
       "goods_no": 2767054,
       "goods_name": "[VIP] 케이블 라운드 니트_아이보리",
