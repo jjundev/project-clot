@@ -1,11 +1,50 @@
 {
-  "updated_at": "2026-11-22T07:24:41.017Z",
-  "total_items": 1050,
-  "active_items": 617,
+  "updated_at": "2026-11-23T08:08:22.248Z",
+  "total_items": 1053,
+  "active_items": 620,
   "soldout_items": 17,
   "unliked_items": 9,
   "dropped_items": 407,
   "items": [
+    {
+      "goods_no": 5519312,
+      "goods_name": "[VIP] 크로코 윈터 슈즈 R24U003 (체스넛 스웨이드)",
+      "brand_name": "로맨틱무브",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/5519312",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-11-23T08:03:36.212Z"
+    },
+    {
+      "goods_no": 4483656,
+      "goods_name": "[VIP] 크로코 윈터 슈즈 R24U003 (베이지 스웨이드)",
+      "brand_name": "로맨틱무브",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/4483656",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-11-23T08:03:36.211Z"
+    },
+    {
+      "goods_no": 2915811,
+      "goods_name": "[VIP] 사슴가죽 글로밋 니트 장갑 - 그레이",
+      "brand_name": "뉴베리니팅",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/2915811",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-11-23T08:03:36.208Z"
+    },
     {
       "goods_no": 7430604,
       "goods_name": "[VIP] 소프트 브러쉬드 울 머플러 [BLACK]",
