@@ -1,11 +1,24 @@
 {
-  "updated_at": "2026-11-29T07:57:00.497Z",
-  "total_items": 1055,
-  "active_items": 621,
+  "updated_at": "2026-11-30T08:59:00.390Z",
+  "total_items": 1056,
+  "active_items": 622,
   "soldout_items": 17,
   "unliked_items": 10,
   "dropped_items": 407,
   "items": [
+    {
+      "goods_no": 7251749,
+      "goods_name": "[VIP] Module Flap Tote Bag / Black",
+      "brand_name": "에스에스알엘",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/7251749",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-11-30T08:54:08.275Z"
+    },
     {
       "goods_no": 2915811,
       "goods_name": "[VIP] 사슴가죽 글로밋 니트 장갑 - 그레이",
