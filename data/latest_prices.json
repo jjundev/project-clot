@@ -1,11 +1,24 @@
 {
-  "updated_at": "2026-12-02T22:01:12.753Z",
+  "updated_at": "2026-12-04T01:28:08.163Z",
   "total_items": 1056,
-  "active_items": 622,
+  "active_items": 623,
   "soldout_items": 17,
-  "unliked_items": 10,
+  "unliked_items": 9,
   "dropped_items": 407,
   "items": [
+    {
+      "goods_no": 2915811,
+      "goods_name": "[VIP] 사슴가죽 글로밋 니트 장갑 - 그레이",
+      "brand_name": "뉴베리니팅",
+      "source": "like",
+      "status": "ACTIVE",
+      "url": "https://www.musinsa.com/products/2915811",
+      "current_price": null,
+      "lowest_price": null,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-12-04T01:23:14.310Z"
+    },
     {
       "goods_no": 7251749,
       "goods_name": "[VIP] Module Flap Tote Bag / Black",
@@ -18,19 +31,6 @@
       "lowest_price_date": null,
       "is_sold_out": false,
       "last_checked": "2026-11-30T08:54:08.275Z"
-    },
-    {
-      "goods_no": 2915811,
-      "goods_name": "[VIP] 사슴가죽 글로밋 니트 장갑 - 그레이",
-      "brand_name": "뉴베리니팅",
-      "source": "like",
-      "status": "UNLIKED",
-      "url": "https://www.musinsa.com/products/2915811",
-      "current_price": null,
-      "lowest_price": null,
-      "lowest_price_date": null,
-      "is_sold_out": false,
-      "last_checked": "2026-11-28T08:19:36.803Z"
     },
     {
       "goods_no": 7239061,
