@@ -298,12 +298,35 @@ export async function collectPricesForActiveItems({
   // Stage 1: authenticated HTTPS with the cached Musinsa session (no browser needed).
   // Skipped when preferOpenCli is enabled and OpenCLI is available (avoids guaranteed Cloudflare 403s on product HTML).
   const authPriceMap = new Map();
+  let skipOpenCliDueToAuth = false;
   if (sessionProvider && vipGoodsNos.length > 0 && (!preferOpenCli || skipOpenCli)) {
     await collectAuthenticatedPrices({ goodsNos: vipGoodsNos, sessionProvider, authFetchFn, authDelayMs, into: authPriceMap });
     results.authPriced = authPriceMap.size;
     console.log(`🔐 [HTTPS Auth] ${authPriceMap.size}/${vipGoodsNos.length} VIP items priced via authenticated HTTPS.`);
   } else if (preferOpenCli && !skipOpenCli && vipGoodsNos.length > 0) {
-    console.log(`⚡ [OpenCLI First] Skipping Stage 1 HTTPS product fetch for ${vipGoodsNos.length} VIP items.`);
+    if (sessionProvider) {
+      let verifiedCookie = null;
+      try {
+        verifiedCookie = await sessionProvider({ refresh: false });
+      } catch {}
+      if (!verifiedCookie) {
+        skipOpenCliDueToAuth = true;
+        results.sessionWarningTriggered = true;
+        console.warn(`⚠️ [OpenCLI Auth] No logged-in Musinsa session in cache or Chrome; skipping OpenCLI batch.`);
+        if (onSessionWarning) {
+          try {
+            await onSessionWarning({
+              reason: 'Chrome 무신사 로그인 세션이 만료되었거나 로그아웃 상태입니다.',
+            });
+          } catch (warnErr) {
+            console.warn(`[Warning Handler Error] ${warnErr.message}`);
+          }
+        }
+      }
+    }
+    if (!skipOpenCliDueToAuth) {
+      console.log(`⚡ [OpenCLI First] Skipping Stage 1 HTTPS product fetch for ${vipGoodsNos.length} VIP items.`);
+    }
   }
   // Stage 2 (OpenCLI) and Stage 3 (direct parser) only handle what Stage 1 left behind.
   const remainingVipGoodsNos = vipGoodsNos.filter((g) => !authPriceMap.has(g));
@@ -319,7 +342,7 @@ export async function collectPricesForActiveItems({
   }
 
   // Pre-warm Chrome Musinsa session in background before batching VIP items
-  if (!skipOpenCli && remainingVipGoodsNos.length > 0 && prewarmFn) {
+  if (!skipOpenCli && !skipOpenCliDueToAuth && remainingVipGoodsNos.length > 0 && prewarmFn) {
     try {
       console.log('🌅 Pre-warming Chrome Musinsa session in background...');
       await prewarmFn({ waitMs: process.env.NODE_ENV === 'test' ? 0 : 3000 });
@@ -330,23 +353,27 @@ export async function collectPricesForActiveItems({
 
   const ingestOpenCliList = (list) => {
     if (!Array.isArray(list) || list.length === 0) return { loggedOut: false, count: 0 };
-    if (list.every((it) => it.isGradeEnabled === false)) return { loggedOut: true, count: 0 };
+    const inStock = list.filter((it) => it.status !== '품절');
+    if (inStock.length > 0 && inStock.every((it) => it.isGradeEnabled === false)) {
+      return { loggedOut: true, count: 0 };
+    }
     let count = 0;
     for (const it of list) {
-      if (it.isGradeEnabled === false) continue;
+      const isSoldOut = it.status === '품절';
+      if (!isSoldOut && it.isGradeEnabled === false) continue;
       openCliPriceMap.set(Number(it.goodsNo), {
         normalPrice: Number(String(it.normalPrice).replace(/[^0-9]/g, '')) || null,
         salePrice: Number(String(it.salePrice).replace(/[^0-9]/g, '')) || null,
         couponPrice: Number(String(it.couponPrice).replace(/[^0-9]/g, '')) || null,
         myPrice: Number(String(it.myPrice).replace(/[^0-9]/g, '')) || null,
-        isSoldOut: it.status === '품절',
+        isSoldOut,
       });
       count++;
     }
     return { loggedOut: false, count };
   };
 
-  for (let i = 0; skipOpenCli ? false : i < remainingVipGoodsNos.length; i += openCliChunkSize) {
+  for (let i = 0; skipOpenCli || skipOpenCliDueToAuth ? false : i < remainingVipGoodsNos.length; i += openCliChunkSize) {
     if (consecutiveOpenCliErrors >= 2) {
       console.warn(
         `⚡ [OpenCLI CircuitBreaker] 2 consecutive OpenCLI batch failures/timeouts. Skipping remaining ${remainingVipGoodsNos.length - i} items and proceeding to fast direct parser.`
@@ -440,7 +467,7 @@ export async function collectPricesForActiveItems({
 
       if (authData) {
         priceInfo = authData;
-      } else if (liveData && liveData.myPrice) {
+      } else if (liveData && (liveData.myPrice || liveData.isSoldOut)) {
         priceInfo = {
           goodsNo: item.goods_no,
           goodsName: item.goods_name,

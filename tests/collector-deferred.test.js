@@ -226,4 +226,45 @@ describe('Deferred (sleep-aware) collection mode', () => {
     assert.equal(recorded.runs.length, 0);
     assert.equal(recorded.logs.length, 0);
   });
+
+  test('preferOpenCli keeps sold-out items (isGradeEnabled: false) and skips OpenCLI upfront when sessionProvider returns null', async () => {
+    const soldOutItems = [
+      { goods_no: 1, goods_name: 'SoldOut1', brand_name: 'B', status: 'SOLDOUT', source: 'like' },
+      { goods_no: 2, goods_name: 'SoldOut2', brand_name: 'D', status: 'SOLDOUT', source: 'like' },
+    ];
+    const okSoldOut = makeDb({ getActiveItems: () => soldOutItems });
+    const resSoldOut = await collectPricesForActiveItems({
+      dbInstance: okSoldOut.db,
+      execFn: () =>
+        JSON.stringify([
+          { goodsNo: 1, normalPrice: '20,000', salePrice: '15,000', couponPrice: '15,000', myPrice: null, status: '품절', isGradeEnabled: false },
+          { goodsNo: 2, normalPrice: '20,000', salePrice: '15,000', couponPrice: '15,000', myPrice: null, status: '품절', isGradeEnabled: false },
+        ]),
+      fetchFn: async () => { throw new Error('direct parser must not be called for OpenCLI sold-out items'); },
+      sessionProvider: async () => 'app_atk=a; app_rtk=r',
+      preferOpenCli: true,
+      openCliChunkSize: 2,
+      delayMs: 0,
+    });
+    assert.equal(resSoldOut.aborted, false);
+    assert.equal(resSoldOut.success, 2);
+    assert.equal(resSoldOut.sessionWarningTriggered, false);
+
+    const loggedOut = makeDb();
+    let execCalls = 0;
+    let warnings = 0;
+    const resLoggedOut = await collectPricesForActiveItems({
+      dbInstance: loggedOut.db,
+      execFn: () => { execCalls++; return '[]'; },
+      fetchFn: async (g) => { throw new Error(`HTTP 403 when fetching goods ${g}`); },
+      sessionProvider: async () => null,
+      preferOpenCli: true,
+      onSessionWarning: async () => { warnings++; },
+      delayMs: 0,
+    });
+    assert.equal(execCalls, 0);
+    assert.equal(warnings, 1);
+    assert.equal(resLoggedOut.aborted, true);
+    assert.equal(loggedOut.recorded.runs.length, 0);
+  });
 });
