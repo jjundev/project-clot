@@ -247,6 +247,7 @@ export async function collectPricesForActiveItems({
   items = null,
   source = null,
   skipOpenCli = false,
+  preferOpenCli = false,
   sessionProvider = null,
   authFetchFn = fetchAuthenticatedPriceInfo,
   authDelayMs = 700,
@@ -278,6 +279,8 @@ export async function collectPricesForActiveItems({
     items: [],
     sessionWarningTriggered: false,
     authPriced: 0,
+    aborted: false,
+    abortReason: null,
     // 'full' = every VIP item has an authenticated price (HTTPS or OpenCLI); a deferred run counts
     // only if it also synced the liked list. 'deferred' = OpenCLI intentionally skipped (Mac asleep /
     // DarkWake) and HTTPS did not cover everything. 'degraded' = OpenCLI attempted but failed -> direct parser.
@@ -293,11 +296,14 @@ export async function collectPricesForActiveItems({
   let consecutiveOpenCliErrors = 0;
 
   // Stage 1: authenticated HTTPS with the cached Musinsa session (no browser needed).
+  // Skipped when preferOpenCli is enabled and OpenCLI is available (avoids guaranteed Cloudflare 403s on product HTML).
   const authPriceMap = new Map();
-  if (sessionProvider && vipGoodsNos.length > 0) {
+  if (sessionProvider && vipGoodsNos.length > 0 && (!preferOpenCli || skipOpenCli)) {
     await collectAuthenticatedPrices({ goodsNos: vipGoodsNos, sessionProvider, authFetchFn, authDelayMs, into: authPriceMap });
     results.authPriced = authPriceMap.size;
     console.log(`🔐 [HTTPS Auth] ${authPriceMap.size}/${vipGoodsNos.length} VIP items priced via authenticated HTTPS.`);
+  } else if (preferOpenCli && !skipOpenCli && vipGoodsNos.length > 0) {
+    console.log(`⚡ [OpenCLI First] Skipping Stage 1 HTTPS product fetch for ${vipGoodsNos.length} VIP items.`);
   }
   // Stage 2 (OpenCLI) and Stage 3 (direct parser) only handle what Stage 1 left behind.
   const remainingVipGoodsNos = vipGoodsNos.filter((g) => !authPriceMap.has(g));
@@ -322,6 +328,24 @@ export async function collectPricesForActiveItems({
     }
   }
 
+  const ingestOpenCliList = (list) => {
+    if (!Array.isArray(list) || list.length === 0) return { loggedOut: false, count: 0 };
+    if (list.every((it) => it.isGradeEnabled === false)) return { loggedOut: true, count: 0 };
+    let count = 0;
+    for (const it of list) {
+      if (it.isGradeEnabled === false) continue;
+      openCliPriceMap.set(Number(it.goodsNo), {
+        normalPrice: Number(String(it.normalPrice).replace(/[^0-9]/g, '')) || null,
+        salePrice: Number(String(it.salePrice).replace(/[^0-9]/g, '')) || null,
+        couponPrice: Number(String(it.couponPrice).replace(/[^0-9]/g, '')) || null,
+        myPrice: Number(String(it.myPrice).replace(/[^0-9]/g, '')) || null,
+        isSoldOut: it.status === '품절',
+      });
+      count++;
+    }
+    return { loggedOut: false, count };
+  };
+
   for (let i = 0; skipOpenCli ? false : i < remainingVipGoodsNos.length; i += openCliChunkSize) {
     if (consecutiveOpenCliErrors >= 2) {
       console.warn(
@@ -331,7 +355,7 @@ export async function collectPricesForActiveItems({
       if (onSessionWarning) {
         try {
           await onSessionWarning({
-            reason: 'OpenCLI 브라우저 세션 타임아웃 2회 연속 발생 (서킷 브레이커 작동)',
+            reason: 'OpenCLI 브라우저 세션 실패 또는 무신사 로그아웃 2회 연속 발생 (서킷 브레이커 작동)',
           });
         } catch (warnErr) {
           console.warn(`[Warning Handler Error] ${warnErr.message}`);
@@ -352,16 +376,13 @@ export async function collectPricesForActiveItems({
       const jsonStart = raw ? raw.indexOf('[') : -1;
       if (jsonStart !== -1) {
         const list = JSON.parse(raw.slice(jsonStart));
-        for (const it of list) {
-          openCliPriceMap.set(Number(it.goodsNo), {
-            normalPrice: Number(String(it.normalPrice).replace(/[^0-9]/g, '')) || null,
-            salePrice: Number(String(it.salePrice).replace(/[^0-9]/g, '')) || null,
-            couponPrice: Number(String(it.couponPrice).replace(/[^0-9]/g, '')) || null,
-            myPrice: Number(String(it.myPrice).replace(/[^0-9]/g, '')) || null,
-            isSoldOut: it.status === '품절',
-          });
+        const parsed = ingestOpenCliList(list);
+        if (parsed.loggedOut) {
+          consecutiveOpenCliErrors++;
+          console.warn(`[OpenCLI Notice] Chrome Musinsa session appears logged out (isGradeEnabled=false) (${consecutiveOpenCliErrors}/2).`);
+        } else {
+          consecutiveOpenCliErrors = 0; // reset on success
         }
-        consecutiveOpenCliErrors = 0; // reset on success
       } else {
         consecutiveOpenCliErrors++;
         console.warn(`[OpenCLI Notice] Browser bridge returned non-JSON output (${consecutiveOpenCliErrors}/2).`);
@@ -382,17 +403,12 @@ export async function collectPricesForActiveItems({
           const retryJsonStart = retryRaw ? retryRaw.indexOf('[') : -1;
           if (retryJsonStart !== -1) {
             const list = JSON.parse(retryRaw.slice(retryJsonStart));
-            for (const it of list) {
-              openCliPriceMap.set(Number(it.goodsNo), {
-                normalPrice: Number(String(it.normalPrice).replace(/[^0-9]/g, '')) || null,
-                salePrice: Number(String(it.salePrice).replace(/[^0-9]/g, '')) || null,
-                couponPrice: Number(String(it.couponPrice).replace(/[^0-9]/g, '')) || null,
-                myPrice: Number(String(it.myPrice).replace(/[^0-9]/g, '')) || null,
-                isSoldOut: it.status === '품절',
-              });
+            const parsed = ingestOpenCliList(list);
+            if (!parsed.loggedOut) {
+              consecutiveOpenCliErrors = 0;
+              continue; // recovered successfully!
             }
-            consecutiveOpenCliErrors = 0;
-            continue; // recovered successfully!
+            console.warn(`[OpenCLI Notice] Chrome Musinsa session appears logged out after retry (isGradeEnabled=false).`);
           }
         } catch (retryErr) {
           // Self-healing attempt failed; fall through to increment error count
@@ -411,6 +427,8 @@ export async function collectPricesForActiveItems({
   }
 
   let completedCount = 0;
+  let consecutiveDirect403 = 0;
+  let directCircuitBroken = false;
   const orderedItems = new Array(activeItems.length);
 
 
@@ -438,7 +456,28 @@ export async function collectPricesForActiveItems({
           discontinued: false,
         };
       } else {
-        priceInfo = await fetchFn(item.goods_no);
+        if (directCircuitBroken) {
+          results.failed++;
+          completedCount++;
+          return;
+        }
+        try {
+          priceInfo = await fetchFn(item.goods_no);
+          consecutiveDirect403 = 0;
+        } catch (directErr) {
+          if (/HTTP 403\b/.test(directErr?.message || '')) {
+            consecutiveDirect403++;
+            if (consecutiveDirect403 >= 5 && !directCircuitBroken) {
+              directCircuitBroken = true;
+              console.warn(
+                `⚡ [Direct Parser CircuitBreaker] 5 consecutive HTTP 403 blocks. Skipping remaining direct fetches.`
+              );
+            }
+          } else {
+            consecutiveDirect403 = 0;
+          }
+          throw directErr;
+        }
       }
 
       if (priceInfo.discontinued) {
@@ -599,6 +638,12 @@ export async function collectPricesForActiveItems({
 
   const durationMs = Date.now() - startTime;
   results.durationMs = durationMs;
+
+  if (activeItems.length > 0 && results.success === 0 && results.discontinued.length === 0) {
+    results.aborted = true;
+    results.abortReason = 'zero_items_collected';
+    return results;
+  }
 
   dbInstance.recordDailyRun({
     date: today,

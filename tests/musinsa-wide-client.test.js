@@ -386,3 +386,25 @@ test('coupon pagination and IDs must be valid before a list can replace stored m
   const client = createMusinsaClient({ fetchFn: async () => ({ok:true,json:async()=>({meta:{result:'SUCCESS'},data:{list:[{goodsNo:'oops'}],pagination:{hasNext:false}}})}), sleep: noSleep });
   await assert.rejects(client.getCouponGoodsPage(7), /Unexpected coupon goods list/);
 });
+
+test('scanCategory follows v4 nextPageUrl JSON pages and validates malformed v4 responses', async () => {
+  const nextV4 = (n) => `/api2/dp/v4/plp/goods?page=${n}&sortCode=REVIEW&gf=A&category=001`;
+  const fetchFn = chainFetch([
+    htmlPage([item(1)], { hasNext: true, nextPageUrl: nextV4(2) }),
+    jsonPage([item(2)], { hasNext: true, nextPageUrl: nextV4(3) }),
+    jsonPage([item(3)], { hasNext: false }),
+  ]);
+  const res = await scanCategory(createMusinsaClient({ fetchFn, sleep: noSleep }), '001');
+  assert.equal(res.complete, true);
+  assert.equal(res.pages, 3);
+  assert.deepEqual([...res.rows.keys()], [1, 2, 3]);
+  assert.equal(fetchFn.urls[1], `https://api.musinsa.com${nextV4(2)}`);
+
+  await assert.rejects(
+    createMusinsaClient({
+      fetchFn: async () => ({ ok: true, json: async () => ({ data: { pagination: { hasNext: false } } }) }),
+      sleep: noSleep,
+    }).getCategoryPage('001', nextV4(2)),
+    /malformed/
+  );
+});

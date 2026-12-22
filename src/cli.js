@@ -6,7 +6,8 @@ import { resumeMusinsaPricing } from './musinsaWide/recover.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
-import { execSync } from 'node:child_process';
+import { execSync, execFileSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { db } from './db.js';
 import { syncLikedItemsFromMusinsa } from './sync.js';
@@ -47,15 +48,18 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const LOG_DIR = path.join(ROOT_DIR, 'logs');
 const PLIST_NAME = 'com.musinsa.price-tracker.plist';
+const PLIST_4910_NAME = 'com.clot.4910-tracker.plist';
 const LAUNCH_AGENTS_DIR = path.join(os.homedir(), 'Library/LaunchAgents');
 const PLIST_TARGET = path.join(LAUNCH_AGENTS_DIR, PLIST_NAME);
+const PLIST_4910_TARGET = path.join(LAUNCH_AGENTS_DIR, PLIST_4910_NAME);
+export const DEFAULT_4910_STATE_PATH = path.join(os.homedir(), '.clot', '4910-daily-state.json');
 
 export function parseArgs(rawArgs = process.argv.slice(2)) {
   const args = Array.isArray(rawArgs) ? rawArgs : [];
   const command = args[0] || 'help';
   const flags = {};
   const positional = [];
-  const BOOLEAN_FLAGS = new Set(['force', 'with-discovery', 'no-open', 'help', 'skip-opencli', 'assume-awake', 'json', 'skip-4910', 'dry-run', 'allow-fresh', 'init', 'backfill']);
+  const BOOLEAN_FLAGS = new Set(['force', 'with-discovery', 'no-open', 'help', 'skip-opencli', 'assume-awake', 'force-https-auth', 'no-pages', 'json', 'skip-4910', 'dry-run', 'allow-fresh', 'init', 'backfill']);
 
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
@@ -157,39 +161,78 @@ export function exportDataForGit({ dbInstance = db, dataDir = DATA_DIR } = {}) {
 }
 
 
-function tryGitAutoCommit() {
-  try {
-    const isGit = fs.existsSync(path.join(ROOT_DIR, '.git'));
-    if (!isGit) return;
+export async function syncAndPushDailyData({
+  rootDir = ROOT_DIR,
+  dbInstance = db,
+  today = new Date().toISOString().split('T')[0],
+  execFn = execSync,
+  exportFn = () => exportDataForGit({ dbInstance }),
+  notify = sendTelegramMessage,
+  log = console.log,
+  warn = console.warn,
+  errorLog = console.error,
+} = {}) {
+  const isGit = fs.existsSync(path.join(rootDir, '.git'));
+  if (!isGit) return { ok: true, skipped: true };
 
-    exportDataForGit();
-    try {
-      db.checkpoint(); // otherwise today's rows can sit in the ignored -wal file and miss the commit
-    } catch (err) {
-      console.warn(`⚠️ Warning: WAL checkpoint failed; the committed prices.db may lag (${err.message})`);
-    }
-    const today = new Date().toISOString().split('T')[0];
-    execSync('git add data/', { cwd: ROOT_DIR, stdio: 'ignore' });
-    
-    // Check if there are staged changes
-    const status = execSync('git status --porcelain data/', { cwd: ROOT_DIR, encoding: 'utf-8' });
-    if (status.trim()) {
-      execSync(`git commit -m "chore(tracker): update daily prices [${today}]"`, {
-        cwd: ROOT_DIR,
-        stdio: 'ignore',
-      });
-      // Push to GitHub remote origin main
-      try {
-        execSync('git push origin main', { cwd: ROOT_DIR, stdio: 'ignore' });
-        console.log(`🚀 Git pushed changes to remote repository for ${today}`);
-      } catch (pushErr) {
-        // Non-fatal
-      }
-      console.log(`📌 Git auto-commit created for ${today}`);
-    }
+  exportFn();
+  try {
+    dbInstance.checkpoint(); // otherwise today's rows can sit in the ignored -wal file and miss the commit
   } catch (err) {
-    // Non-fatal
+    warn(`⚠️ Warning: WAL checkpoint failed; the committed prices.db may lag (${err.message})`);
   }
+
+  try {
+    execFn('git add data/', { cwd: rootDir, stdio: 'ignore' });
+    const status = execFn('git status --porcelain data/', { cwd: rootDir, encoding: 'utf-8' });
+    if (!String(status || '').trim()) {
+      return { ok: true, committed: false, pushed: false };
+    }
+
+    execFn(`git commit -m "chore(tracker): update daily prices [${today}]"`, {
+      cwd: rootDir,
+      stdio: 'ignore',
+    });
+    log(`📌 Git auto-commit created for ${today}`);
+  } catch (err) {
+    const msg = err?.message || String(err);
+    errorLog(`❌ [Git Sync] Failed to commit daily prices for ${today}: ${msg}`);
+    try {
+      await notify(`<b>❌ [Project-Clot] Git 커밋 실패 (${today})</b>\n• 사유: ${msg}`);
+    } catch {}
+    return { ok: false, committed: false, pushed: false, error: msg };
+  }
+
+  try {
+    execFn('git pull --rebase --autostash origin main', { cwd: rootDir, stdio: 'pipe', encoding: 'utf-8' });
+  } catch (rebaseErr) {
+    try {
+      execFn('git rebase --abort', { cwd: rootDir, stdio: 'ignore' });
+    } catch {}
+    const msg = rebaseErr?.stderr?.toString?.().trim() || rebaseErr?.message || String(rebaseErr);
+    errorLog(`❌ [Git Sync] git pull --rebase failed for ${today}: ${msg}`);
+    try {
+      await notify(`<b>❌ [Project-Clot] Git rebase 동기화 실패 (${today})</b>\n• 사유: ${msg}\n• 조치: 로컬 저장소에서 수동 동기화 후 push 필요`);
+    } catch {}
+    return { ok: false, committed: true, pushed: false, error: msg };
+  }
+
+  try {
+    execFn('git push origin main', { cwd: rootDir, stdio: 'pipe', encoding: 'utf-8' });
+    log(`🚀 Git pushed changes to remote repository for ${today}`);
+    return { ok: true, committed: true, pushed: true };
+  } catch (pushErr) {
+    const msg = pushErr?.stderr?.toString?.().trim() || pushErr?.message || String(pushErr);
+    errorLog(`❌ [Git Sync] Failed to push daily prices for ${today}: ${msg}`);
+    try {
+      await notify(`<b>❌ [Project-Clot] Git push 실패 (${today})</b>\n• 사유: ${msg}\n• 조치: 로컬 저장소에서 git push origin main 확인 필요`);
+    } catch {}
+    return { ok: false, committed: true, pushed: false, error: msg };
+  }
+}
+
+async function tryGitAutoCommit() {
+  return await syncAndPushDailyData();
 }
 
 export async function handleDiscover(
@@ -744,6 +787,155 @@ export async function runMusinsaWideStep({
   }
 }
 
+export function shouldSkipDeferredDaily({ deferred = false, flags = {} } = {}) {
+  return Boolean(deferred && !flags['skip-opencli'] && !flags['force-https-auth']);
+}
+
+async function notifyDailyOnce({ metaKey, today, sessionPath = DEFAULT_SESSION_PATH, send }) {
+  try {
+    if (readSessionMeta(sessionPath)[metaKey] === today) return false;
+    updateSessionMeta({ [metaKey]: today }, sessionPath);
+    await send();
+    return true;
+  } catch (err) {
+    console.warn(`[Daily Alert Notice] ${err.message}`);
+    return false;
+  }
+}
+
+export function is4910CompleteOnDate(dbPath, date) {
+  if (!dbPath || !fs.existsSync(dbPath)) return false;
+  let sqlite = null;
+  try {
+    sqlite = new DatabaseSync(dbPath, { readOnly: true });
+    const row = sqlite.prepare('SELECT complete FROM scan_runs WHERE date = ?').get(date);
+    return Number(row?.complete) === 1;
+  } catch {
+    return false;
+  } finally {
+    try {
+      sqlite?.close();
+    } catch {}
+  }
+}
+
+function read4910DailyState(statePath = DEFAULT_4910_STATE_PATH) {
+  try {
+    const data = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
+    return data && typeof data === 'object' ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function write4910DailyState(patch, statePath = DEFAULT_4910_STATE_PATH) {
+  const next = { ...read4910DailyState(statePath), ...patch };
+  fs.mkdirSync(path.dirname(statePath), { recursive: true, mode: 0o700 });
+  const tmp = `${statePath}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 0o600 });
+    fs.renameSync(tmp, statePath);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+  return next;
+}
+
+/**
+ * Local Mac launchd job for 4910:
+ *   idempotency check -> 4910-db pull -> track-4910 -> 4910-db push -> trigger pages.yml
+ * Strict chain: a failed pull never runs track-4910, and a failed track never overwrites Release.
+ */
+export async function run4910DailyJob({
+  flags = {},
+  today = musinsaRunDate(),
+  dbPath = default4910DbPath(),
+  statePath = DEFAULT_4910_STATE_PATH,
+  pullStep = () => run4910Db({ sub: 'pull', dbPath }),
+  trackStep = () => run4910Step({ flags, today }),
+  pushStep = () => run4910Db({ sub: 'push', dbPath }),
+  checkComplete = is4910CompleteOnDate,
+  triggerPages = () => execFileSync('gh', ['workflow', 'run', 'pages.yml', '--ref', 'main'], { cwd: ROOT_DIR, stdio: 'pipe', encoding: 'utf-8' }),
+  notify = sendTelegramMessage,
+  log = console.log,
+  warn = console.warn,
+} = {}) {
+  const force = Boolean(flags.force);
+  const state = read4910DailyState(statePath);
+
+  if (!force && state.lastCompletedDate === today) {
+    log(`⏭ [4910 Daily Lock] ${today} already completed (local marker).`);
+    return { ok: true, skipped: true, reason: 'already_completed_marker' };
+  }
+
+  if (!force && checkComplete(dbPath, today)) {
+    write4910DailyState({ lastCompletedDate: today }, statePath);
+    log(`⏭ [4910 Daily Lock] ${today} already completed (scan_runs.complete=1).`);
+    return { ok: true, skipped: true, reason: 'already_completed_db' };
+  }
+
+  const alertOnce = async (stage, error) => {
+    const current = read4910DailyState(statePath);
+    if (current.lastWarnedDate === today) return;
+    write4910DailyState({ lastWarnedDate: today }, statePath);
+    try {
+      await notify(`<b>❌ [Project-Clot] 4910 일일 수집 실패 (${today})</b>\n• 단계: ${stage}\n• 사유: ${error}`);
+    } catch (notifyErr) {
+      warn(`⚠️ [4910 Daily] Telegram failure alert failed: ${notifyErr.message}`);
+    }
+  };
+
+  log(`\n========================================`);
+  log(`🚀 [Project-Clot] 4910 Daily Run: ${today}${force ? ' (--force)' : ''}`);
+  log(`========================================`);
+
+  const pullRes = await pullStep();
+  if (!pullRes?.ok) {
+    const error = pullRes?.error || '4910-db pull failed';
+    warn(`❌ [4910 Daily] Aborted at pull stage: ${error}`);
+    await alertOnce('4910-db pull', error);
+    return { ok: false, skipped: false, stage: 'pull', error };
+  }
+
+  if (!force && checkComplete(dbPath, today)) {
+    write4910DailyState({ lastCompletedDate: today }, statePath);
+    log(`⏭ [4910 Daily Lock] ${today} already completed on Release (scan_runs.complete=1).`);
+    return { ok: true, skipped: true, reason: 'already_completed_release' };
+  }
+
+  const trackRes = await trackStep();
+  if (!trackRes?.ok) {
+    const error = trackRes?.error || 'track-4910 failed';
+    warn(`❌ [4910 Daily] Aborted at track stage: ${error}`);
+    await alertOnce('track-4910', error);
+    return { ok: false, skipped: false, stage: 'track', error };
+  }
+
+  const pushRes = await pushStep();
+  if (!pushRes?.ok) {
+    const error = pushRes?.error || '4910-db push failed';
+    warn(`❌ [4910 Daily] Failed at push stage: ${error}`);
+    await alertOnce('4910-db push', error);
+    return { ok: false, skipped: false, stage: 'push', error };
+  }
+
+  write4910DailyState({ lastCompletedDate: today }, statePath);
+
+  let pagesTriggered = false;
+  if (!flags['no-pages']) {
+    try {
+      await triggerPages();
+      pagesTriggered = true;
+      log(`🚀 [4910 Daily] Triggered GitHub Pages deploy (pages.yml).`);
+    } catch (pagesErr) {
+      warn(`⚠️ [4910 Daily] Failed to trigger pages.yml (4910.db was already pushed): ${pagesErr.message}`);
+    }
+  }
+
+  log(`🎉 [4910 Daily] Finished successfully for ${today}!\n`);
+  return { ok: true, skipped: false, pagesTriggered, result: trackRes.result, liked: trackRes.liked };
+}
+
 /** `musinsa-db pull|push`: moves data/musinsa-wide.db (or CLOT_MUSINSA_WIDE_DB_PATH) to and from the data-musinsa Release asset. */
 export function runMusinsaDb({ sub, allowFresh = false, dbPath = defaultMusinsaWideDbPath(), pullFn = pullDbMusinsa, pushFn = pushDbMusinsa, log = console.log } = {}) {
   if (sub !== 'pull' && sub !== 'push') {
@@ -786,6 +978,23 @@ async function handleDailyRun(flags) {
   }
 
   const deferred = decision.mode === 'deferred';
+
+  if (shouldSkipDeferredDaily({ deferred, flags })) {
+    console.log(
+      `⏭ [Daily Deferred] ${today} Mac asleep or browser bridge unavailable (${formatPowerState(power)} — ${power.reason}); skipping empty 403 run and waiting for next catch-up tick.`
+    );
+    return;
+  }
+
+  const preferOpenCli = !deferred && !flags['force-https-auth'];
+  const warnSessionOnce = async (payload) => {
+    await notifyDailyOnce({
+      metaKey: 'lastSessionWarningOn',
+      today,
+      send: () => notifySessionWarning(payload),
+    });
+  };
+
   // One provider for likes sync and prices: a dead cookie is probed/renewed once and absorbed rotations carry over.
   // Cached cookie works while asleep; only fetch a fresh one when the browser bridge is usable.
   const sessionProvider = makeSessionProvider({ allowBridge: !deferred, probe: sessionProbeOptions() });
@@ -818,7 +1027,7 @@ async function handleDailyRun(flags) {
   } catch (err) {
     console.warn(`⚠️ Warning: Liked items sync failed, proceeding with existing items. (${err.message})`);
     if (err.message.includes('로그인이 필요합니다') || err.message.includes('AUTH_REQUIRED')) {
-      await notifySessionWarning({ reason: '무신사 좋아요 목록 동기화 인증 실패 (로그인 만료)' });
+      await warnSessionOnce({ reason: '무신사 좋아요 목록 동기화 인증 실패 (로그인 만료)' });
     }
   }
 
@@ -830,10 +1039,11 @@ async function handleDailyRun(flags) {
     concurrency,
     prewarmFn: deferred ? null : prewarmMusinsaSession,
     skipOpenCli: deferred,
+    preferOpenCli,
     sessionProvider,
     likesSynced,
     enableSelfHealing: !deferred,
-    onSessionWarning: notifySessionWarning,
+    onSessionWarning: warnSessionOnce,
     onProgress: ({ current, total, item, priceInfo }) => {
       const displayPrice = priceInfo.isSoldOut
         ? '품절'
@@ -844,6 +1054,24 @@ async function handleDailyRun(flags) {
     },
   });
   console.log('\n');
+
+  if (results.aborted) {
+    console.error(
+      `❌ [Daily Aborted] 0/${results.total} VIP items collected (${results.abortReason}). Skipping daily_runs, JSON export, and git push.`
+    );
+    await notifyDailyOnce({
+      metaKey: 'lastDailyFailureWarnedOn',
+      today,
+      send: () =>
+        sendTelegramMessage(
+          `<b>❌ [Project-Clot] 무신사 일일 수집 중단 (${today})</b>\n` +
+            `• 결과: 0/${results.total}건 수집 (${results.abortReason})\n` +
+            `• 조치: Chrome에서 <a href="https://www.musinsa.com">musinsa.com</a> 로그인 상태 및 OpenCLI 연결을 확인해주세요. 다음 30분 catch-up 틱에서 자동 재시도합니다.`
+        ),
+    });
+    process.exitCode = 1;
+    return;
+  }
 
   console.log(`✅ Collection complete in ${(results.durationMs / 1000).toFixed(1)}s.`);
   console.log(`  • Mode: ${results.mode}${results.mode !== 'full' ? ' (public/estimated prices)' : ' (authenticated my-prices)'} — HTTPS auth: ${results.authPriced}`);
@@ -872,9 +1100,12 @@ async function handleDailyRun(flags) {
     }
   }
 
-  // 4. Export JSON and try Git auto-commit
+  // 4. Export JSON and sync/push via Git
   exportDataForGit();
-  tryGitAutoCommit();
+  const gitRes = await tryGitAutoCommit();
+  if (gitRes && !gitRes.ok) {
+    process.exitCode = 1;
+  }
 
   // 5. Refresh static dashboard in background
   try {
@@ -1055,6 +1286,16 @@ export const CAFFEINATE_PATH = '/usr/bin/caffeinate';
 // -u: declare user activity — turns the display on / promotes a DarkWake to a full wake
 //     when the lid is open, which is what lets Chrome + the OpenCLI extension respond.
 export const CAFFEINATE_ARGS = ['-i', '-s', '-u'];
+export const CAFFEINATE_4910_ARGS = ['-i', '-s'];
+
+export function build4910Schedule() {
+  return buildDailySchedule({
+    primary: { hour: 10, minute: 30 },
+    catchupEveryMinutes: 30,
+    catchupFromHour: 11,
+    catchupUntilHour: 22,
+  });
+}
 
 export function generatePlistContent({
   nodePath = process.execPath,
@@ -1104,6 +1345,69 @@ ${renderCalendarIntervals(schedule)}
 </plist>`;
 }
 
+export function generate4910PlistContent({
+  nodePath = process.execPath,
+  scriptPath = path.join(__dirname, 'cli.js'),
+  rootDir = ROOT_DIR,
+  logDir = path.join(ROOT_DIR, 'logs'),
+  extendedPath = getExtendedPath(),
+  homeDir = os.homedir(),
+  schedule = build4910Schedule(),
+  caffeinatePath = CAFFEINATE_PATH,
+} = {}) {
+  const caffeinateArgs = caffeinatePath
+    ? [`        <string>${caffeinatePath}</string>`, ...CAFFEINATE_4910_ARGS.map((a) => `        <string>${a}</string>`)].join('\n') + '\n'
+    : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.clot.4910-tracker</string>
+    <key>ProgramArguments</key>
+    <array>
+${caffeinateArgs}        <string>${nodePath}</string>
+        <string>${scriptPath}</string>
+        <string>daily-4910</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>${extendedPath}</string>
+        <key>HOME</key>
+        <string>${homeDir}</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <array>
+${renderCalendarIntervals(schedule)}
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>${path.join(logDir, '4910.log')}</string>
+    <key>StandardErrorPath</key>
+    <string>${path.join(logDir, '4910.err')}</string>
+    <key>WorkingDirectory</key>
+    <string>${rootDir}</string>
+</dict>
+</plist>`;
+}
+
+function installLaunchAgent({ targetPath, content, label, scheduleDesc, logPath }) {
+  fs.writeFileSync(targetPath, content, 'utf-8');
+  try {
+    execSync(`launchctl unload "${targetPath}"`, { stdio: 'ignore' });
+  } catch {}
+  try {
+    execSync(`launchctl load "${targetPath}"`);
+    console.log(`✅ Installed & loaded ${label}`);
+    console.log(`   Schedule: ${scheduleDesc}`);
+    console.log(`   Logs: ${logPath}`);
+  } catch (err) {
+    console.error(`Failed to load ${label}:`, err.message);
+  }
+}
+
 function handleInstallDaemon() {
   if (!fs.existsSync(LAUNCH_AGENTS_DIR)) {
     fs.mkdirSync(LAUNCH_AGENTS_DIR, { recursive: true });
@@ -1112,43 +1416,49 @@ function handleInstallDaemon() {
   const logDir = path.join(ROOT_DIR, 'logs');
   if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
 
-  const plistContent = generatePlistContent({
+  const commonOpts = {
     nodePath: process.execPath,
     scriptPath: path.join(__dirname, 'cli.js'),
     rootDir: ROOT_DIR,
     logDir,
     extendedPath: getExtendedPath(),
     homeDir: os.homedir(),
+  };
+
+  installLaunchAgent({
+    targetPath: PLIST_TARGET,
+    content: generatePlistContent(commonOpts),
+    label: PLIST_NAME,
+    scheduleDesc: 'Daily at 09:30 AM + catch-up checks every 30 min until 22:00 (caffeinate -i -s -u)',
+    logPath: path.join(logDir, 'daily.log'),
   });
 
-  fs.writeFileSync(PLIST_TARGET, plistContent, 'utf-8');
-
-  try {
-    execSync(`launchctl unload "${PLIST_TARGET}"`, { stdio: 'ignore' });
-  } catch {}
-
-  try {
-    execSync(`launchctl load "${PLIST_TARGET}"`);
-    console.log(`✅ Successfully installed & loaded macOS background daemon!`);
-    console.log(`   Service: ${PLIST_NAME}`);
-    console.log(`   Schedule: Daily at 09:30 AM + catch-up checks every 30 min until 22:00`);
-    console.log(`   Sleep-aware: wrapped in caffeinate; defers OpenCLI while the Mac is asleep/lid closed`);
-    console.log(`   Logs: ${path.join(logDir, 'daily.log')}`);
-  } catch (err) {
-    console.error('Failed to load launchctl:', err.message);
-  }
+  installLaunchAgent({
+    targetPath: PLIST_4910_TARGET,
+    content: generate4910PlistContent(commonOpts),
+    label: PLIST_4910_NAME,
+    scheduleDesc: 'Daily at 10:30 AM + catch-up checks every 30 min until 22:00 (caffeinate -i -s)',
+    logPath: path.join(logDir, '4910.log'),
+  });
 }
 
 function handleUninstallDaemon() {
-  if (fs.existsSync(PLIST_TARGET)) {
+  let removed = 0;
+  for (const [label, targetPath] of [
+    [PLIST_NAME, PLIST_TARGET],
+    [PLIST_4910_NAME, PLIST_4910_TARGET],
+  ]) {
+    if (!fs.existsSync(targetPath)) continue;
     try {
-      execSync(`launchctl unload "${PLIST_TARGET}"`, { stdio: 'ignore' });
-      fs.unlinkSync(PLIST_TARGET);
-      console.log('✅ Successfully uninstalled and removed background daemon.');
+      execSync(`launchctl unload "${targetPath}"`, { stdio: 'ignore' });
+      fs.unlinkSync(targetPath);
+      console.log(`✅ Uninstalled and removed ${label}.`);
+      removed++;
     } catch (err) {
-      console.error('Error during uninstall:', err.message);
+      console.error(`Error during uninstall of ${label}:`, err.message);
     }
-  } else {
+  }
+  if (removed === 0) {
     console.log('No background daemon found to uninstall.');
   }
 }
@@ -1324,6 +1634,11 @@ async function main() {
       if (!res.ok) process.exitCode = 1;
       break;
     }
+    case 'daily-4910': {
+      const res = await run4910DailyJob({ flags });
+      if (!res.ok) process.exitCode = 1;
+      break;
+    }
     case '4910-db': {
       const res = run4910Db({ sub: positional[0], allowFresh: Boolean(flags['allow-fresh']) });
       if (!res.ok) process.exitCode = 1;
@@ -1364,9 +1679,11 @@ Usage:
   node src/cli.js <command> [options]
 
 Commands:
-  daily [--force] [--concurrency=1-5] [--with-discovery] [--skip-opencli] [--assume-awake]
+  daily [--force] [--concurrency=1-5] [--with-discovery] [--skip-opencli] [--assume-awake] [--force-https-auth]
                          Run daily sync & price tracking (default concurrency: 3).
-                         Defers OpenCLI automatically while the Mac is asleep / lid closed.
+                         Skips cleanly while the Mac is asleep / lid closed and waits for catch-up.
+  daily-4910 [--force] [--no-pages]
+                         Run local 4910 pipeline (4910-db pull -> track-4910 -> 4910-db push -> pages.yml) with daily lock
   skip [date]            Skip today's (or specified date's) price collection and stop running tasks
   audit [date] [--json]  Audit collection integrity, OpenCLI auth rate & health status
   discover [--category <codes>] [--limit <n>] [--min-likes <n>] [--auth-limit <n>]

@@ -1,7 +1,7 @@
 // Musinsa wide scan client: walks a category's REVIEW-sorted listing by following nextPageUrl, and asks the
 // usable-coupon API about one goods at a time. Pure of any storage; the caller owns cookies and pacing policy
 // beyond the fixed gaps below. The cookie is only ever sent as a header, never put into a message or log.
-import { fetchCategoryGoodsPage } from '../discovery.js';
+import { fetchCategoryGoodsPage, isMusinsaPlpApiUrl } from '../discovery.js';
 import { USER_AGENT } from '../myprice.js';
 
 export const CATEGORIES_MUSINSA = ['001', '002', '003', '103', '004'];
@@ -38,7 +38,7 @@ export function createMusinsaClient({ fetchFn: baseFetch = fetch, pageDelayMs = 
     const { items, pagination } = await fetchCategoryGoodsPage(cat, pageUrl || firstPageUrl(cat), async (...args) => {
       const res = await fetchFn(...args);
       if (!res.ok) throw Object.assign(new Error(`Category page HTTP ${res.status}`), { status: res.status });
-      if (String(args[0]).includes('/api2/dp/v2/plp/goods')) {
+      if (isMusinsaPlpApiUrl(args[0])) {
         const body = await res.json();
         if (!Array.isArray(body?.data?.list) || typeof body?.data?.pagination?.hasNext !== 'boolean') {
           throw new Error('malformed category JSON page');

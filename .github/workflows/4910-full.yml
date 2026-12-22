@@ -1,15 +1,13 @@
 name: 4910 full price verification
 on:
+  # Automatic workflow_run trigger disabled because Actions datacenter IPs receive HTTP 403 from api.a-bly.com.
+  # Keep workflow_dispatch for manual verification runs.
   workflow_dispatch:
     inputs:
       continuation:
         description: 'Internal bounded continuation attempt (normally leave at zero)'
         type: number
         default: 0
-  workflow_run:
-    workflows: ['4910 tracker']
-    types: [completed]
-    branches: [main]
 permissions:
   contents: write
   actions: write
@@ -18,7 +16,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

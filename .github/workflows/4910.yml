@@ -1,8 +1,8 @@
 name: 4910 tracker
 
 on:
-  schedule:
-    - cron: '30 1 * * *' # 10:30 KST, an hour after the Musinsa daily run
+  # Scheduled runs moved to the local Mac launchd daemon (com.clot.4910-tracker) because
+  # GitHub Actions datacenter IPs receive HTTP 403 from api.a-bly.com.
   workflow_dispatch:
     inputs:
       mode:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      MODE: ${{ github.event_name == 'schedule' && 'scan' || inputs.mode }}
+      MODE: ${{ inputs.mode }}
       GH_TOKEN: ${{ github.token }}
       ABLY_JWT_TOKEN: ${{ secrets.ABLY_JWT_TOKEN }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

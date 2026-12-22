@@ -141,4 +141,89 @@ describe('Deferred (sleep-aware) collection mode', () => {
     assert.deepEqual(await run({ likesSynced: false, pricedByHttps: [1, 2] }), ['deferred', 'deferred']);
     assert.deepEqual(await run({ likesSynced: true, pricedByHttps: [1] }), ['deferred', 'deferred']);
   });
+
+  test('preferOpenCli skips Stage 1 HTTPS auth and goes directly to OpenCLI', async () => {
+    const { db, recorded } = makeDb();
+    let authCalls = 0;
+    const okExec = () =>
+      JSON.stringify([
+        { goodsNo: 1, normalPrice: '20,000', salePrice: '15,000', couponPrice: '14,000', myPrice: '13,000', status: '판매중', isGradeEnabled: true },
+        { goodsNo: 2, normalPrice: '20,000', salePrice: '15,000', couponPrice: '14,000', myPrice: '13,500', status: '판매중', isGradeEnabled: true },
+      ]);
+    const res = await collectPricesForActiveItems({
+      dbInstance: db,
+      execFn: okExec,
+      fetchFn: directFetch,
+      sessionProvider: async () => 'app_atk=a; app_rtk=r',
+      authFetchFn: async () => { authCalls++; throw new Error('Stage 1 should be skipped'); },
+      preferOpenCli: true,
+      openCliChunkSize: 2,
+      delayMs: 0,
+    });
+    assert.equal(authCalls, 0);
+    assert.equal(res.aborted, false);
+    assert.equal(res.mode, 'full');
+    assert.equal(res.success, 2);
+    assert.equal(recorded.runs.length, 1);
+  });
+
+  test('zero items collected aborts without recording daily_runs and trips direct 403 circuit breaker', async () => {
+    const manyItems = Array.from({ length: 8 }, (_, idx) => ({
+      goods_no: idx + 1, goods_name: `Item ${idx + 1}`, brand_name: 'Brand', status: 'ACTIVE', source: 'like',
+    }));
+    const { db, recorded } = makeDb({ getActiveItems: () => manyItems });
+    let directCalls = 0;
+    const res = await collectPricesForActiveItems({
+      dbInstance: db,
+      execFn: () => { throw new Error('should not run'); },
+      fetchFn: async (goodsNo) => {
+        directCalls++;
+        throw new Error(`HTTP 403 when fetching goods ${goodsNo}`);
+      },
+      skipOpenCli: true,
+      concurrency: 1,
+      delayMs: 0,
+    });
+    assert.equal(res.aborted, true);
+    assert.equal(res.abortReason, 'zero_items_collected');
+    assert.equal(res.success, 0);
+    assert.equal(res.failed, 8);
+    assert.equal(directCalls, 5, 'circuit breaker stops after 5 consecutive HTTP 403s');
+    assert.equal(recorded.runs.length, 0, 'never records daily_runs when 0 items succeeded');
+  });
+
+  test('OpenCLI logged-out responses (isGradeEnabled: false) trip circuit breaker and abort on 403 fallback', async () => {
+    const threeItems = [
+      { goods_no: 1, goods_name: 'A', brand_name: 'B', status: 'ACTIVE', source: 'like' },
+      { goods_no: 2, goods_name: 'C', brand_name: 'D', status: 'ACTIVE', source: 'like' },
+      { goods_no: 3, goods_name: 'E', brand_name: 'F', status: 'ACTIVE', source: 'like' },
+    ];
+    const { db, recorded } = makeDb({ getActiveItems: () => threeItems });
+    let warnings = 0;
+    let execCalls = 0;
+    const res = await collectPricesForActiveItems({
+      dbInstance: db,
+      execFn: (cmd) => {
+        execCalls++;
+        const m = cmd.match(/"(\d+)"/);
+        const g = Number(m[1]);
+        return JSON.stringify([
+          { goodsNo: g, normalPrice: '20,000', salePrice: '20,000', couponPrice: '20,000', myPrice: '20,000', status: '판매중', isGradeEnabled: false },
+        ]);
+      },
+      fetchFn: async (g) => { throw new Error(`HTTP 403 when fetching goods ${g}`); },
+      preferOpenCli: true,
+      openCliChunkSize: 1,
+      onSessionWarning: async () => { warnings++; },
+      concurrency: 1,
+      delayMs: 0,
+    });
+    assert.equal(execCalls, 2, 'stops after 2 consecutive logged-out chunks');
+    assert.equal(warnings, 1);
+    assert.equal(res.sessionWarningTriggered, true);
+    assert.equal(res.aborted, true);
+    assert.equal(res.success, 0);
+    assert.equal(recorded.runs.length, 0);
+    assert.equal(recorded.logs.length, 0);
+  });
 });

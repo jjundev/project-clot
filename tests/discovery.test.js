@@ -6,6 +6,7 @@ import {
   floor10,
   estimateMemberPrice,
   fetchLikeCountsBatch,
+  isMusinsaPlpApiUrl,
   fetchCategoryGoodsPage,
   discoverCategoryGoods,
 } from '../src/discovery.js';
@@ -141,10 +142,23 @@ test('Catalog Discovery Engine & Member Price Estimation', async (t) => {
       };
     };
 
-    // Passing relative URL
+    // Passing relative URL (v2 and v4)
     const res = await fetchCategoryGoodsPage('001', '/api2/dp/v2/plp/goods?page=2', mockFetch);
     assert.equal(res.items.length, 1);
     assert.equal(res.items[0].goodsNo, 9001);
+
+    const resV4 = await fetchCategoryGoodsPage('001', '/api2/dp/v4/plp/goods?page=2&category=001', mockFetch);
+    assert.equal(resV4.items.length, 1);
+    assert.equal(resV4.items[0].goodsNo, 9001);
+  });
+
+  await t.test('isMusinsaPlpApiUrl matches v2, v4, and future versioned PLP endpoints', () => {
+    assert.equal(isMusinsaPlpApiUrl('/api2/dp/v2/plp/goods?page=2'), true);
+    assert.equal(isMusinsaPlpApiUrl('https://api.musinsa.com/api2/dp/v4/plp/goods?page=2&category=001'), true);
+    assert.equal(isMusinsaPlpApiUrl('/api2/dp/v12/plp/goods?page=3'), true);
+    assert.equal(isMusinsaPlpApiUrl('https://www.musinsa.com/categories/item/001?gf=A'), false);
+    assert.equal(isMusinsaPlpApiUrl('/api2/dp/v4/plp/goods_extra?page=2'), false);
+    assert.equal(isMusinsaPlpApiUrl(null), false);
   });
 
   await t.test('discoverCategoryGoods integrates pagination, date filter, likes filter, and estimation', async () => {

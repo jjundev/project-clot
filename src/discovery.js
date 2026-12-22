@@ -76,6 +76,12 @@ export async function fetchLikeCountsBatch(goodsNos, fetchFn = fetch) {
   }
 }
 
+const MUSINSA_PLP_API_RE = /\/api2\/dp\/v\d+\/plp\/goods\b/;
+
+export function isMusinsaPlpApiUrl(url) {
+  return MUSINSA_PLP_API_RE.test(String(url || ''));
+}
+
 export async function fetchCategoryGoodsPage(categoryCode, pageUrl = null, fetchFn = fetch, { strictPagination = false } = {}) {
   const validate = (data) => {
     if (strictPagination && (!Array.isArray(data?.list) || typeof data?.pagination?.hasNext !== 'boolean')) {
@@ -98,8 +104,8 @@ export async function fetchCategoryGoodsPage(categoryCode, pageUrl = null, fetch
     throw new Error(`Failed to fetch category ${categoryCode}: HTTP ${response.status}`);
   }
 
-  // If pageUrl was the PLP v2 JSON API
-  if (targetUrl.includes('/api2/dp/v2/plp/goods')) {
+  // If pageUrl was the PLP JSON API (v2, v4, future vN)
+  if (isMusinsaPlpApiUrl(targetUrl)) {
     const json = await response.json();
     validate(json?.data);
     return {

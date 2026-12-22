@@ -201,7 +201,7 @@ test('daily no longer runs the 4910 step', () => {
   assert.ok(start > 0 && end > start);
   const body = src.slice(start, end);
   assert.doesNotMatch(body, /run4910Step|4910/);
-  assert.doesNotMatch(src.slice(src.indexOf('Commands:')), /daily[^\n]*4910|unless --skip-4910/);
+  assert.doesNotMatch(src.slice(src.indexOf('Commands:')), /\bdaily\s[^\n]*4910|unless --skip-4910/);
 });
 
 test('run4910Db rejects an unknown subcommand without touching the release', () => {
