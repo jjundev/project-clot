@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-23T01:44:45.854Z",
+  "updated_at": "2026-12-23T01:47:08.280Z",
   "total_items": 1056,
   "active_items": 618,
-  "soldout_items": 21,
-  "unliked_items": 10,
+  "soldout_items": 20,
+  "unliked_items": 11,
   "dropped_items": 407,
   "items": [
     {
@@ -17,7 +17,7 @@
       "lowest_price": 41600,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:45.063Z"
+      "last_checked": "2026-12-23T01:47:07.303Z"
     },
     {
       "goods_no": 7266312,
@@ -30,7 +30,7 @@
       "lowest_price": 148040,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:45.060Z"
+      "last_checked": "2026-12-23T01:47:07.301Z"
     },
     {
       "goods_no": 7266249,
@@ -43,7 +43,7 @@
       "lowest_price": 140440,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:45.057Z"
+      "last_checked": "2026-12-23T01:47:07.299Z"
     },
     {
       "goods_no": 7251749,
@@ -56,7 +56,7 @@
       "lowest_price": 128000,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:44.809Z"
+      "last_checked": "2026-12-23T01:47:07.052Z"
     },
     {
       "goods_no": 7241257,
@@ -69,7 +69,7 @@
       "lowest_price": 22560,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.807Z"
+      "last_checked": "2026-12-23T01:47:07.050Z"
     },
     {
       "goods_no": 7239061,
@@ -82,7 +82,7 @@
       "lowest_price": 88560,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.804Z"
+      "last_checked": "2026-12-23T01:47:07.048Z"
     },
     {
       "goods_no": 7225475,
@@ -95,7 +95,7 @@
       "lowest_price": 116840,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.556Z"
+      "last_checked": "2026-12-23T01:47:06.800Z"
     },
     {
       "goods_no": 7165744,
@@ -108,7 +108,7 @@
       "lowest_price": 23250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.554Z"
+      "last_checked": "2026-12-23T01:47:06.799Z"
     },
     {
       "goods_no": 7125482,
@@ -121,7 +121,7 @@
       "lowest_price": 46840,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.551Z"
+      "last_checked": "2026-12-23T01:47:06.797Z"
     },
     {
       "goods_no": 7102173,
@@ -134,7 +134,7 @@
       "lowest_price": 37430,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.303Z"
+      "last_checked": "2026-12-23T01:47:06.548Z"
     },
     {
       "goods_no": 7074174,
@@ -147,7 +147,7 @@
       "lowest_price": 32210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.301Z"
+      "last_checked": "2026-12-23T01:47:06.546Z"
     },
     {
       "goods_no": 7061981,
@@ -160,7 +160,7 @@
       "lowest_price": 30662,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.299Z"
+      "last_checked": "2026-12-23T01:47:06.544Z"
     },
     {
       "goods_no": 7059555,
@@ -173,7 +173,7 @@
       "lowest_price": 41780,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.051Z"
+      "last_checked": "2026-12-23T01:47:06.295Z"
     },
     {
       "goods_no": 7008812,
@@ -186,7 +186,7 @@
       "lowest_price": 37600,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.049Z"
+      "last_checked": "2026-12-23T01:47:06.294Z"
     },
     {
       "goods_no": 7008018,
@@ -199,7 +199,7 @@
       "lowest_price": 66580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:44.047Z"
+      "last_checked": "2026-12-23T01:47:06.292Z"
     },
     {
       "goods_no": 7008015,
@@ -212,7 +212,7 @@
       "lowest_price": 66580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.799Z"
+      "last_checked": "2026-12-23T01:47:06.043Z"
     },
     {
       "goods_no": 7007740,
@@ -225,7 +225,7 @@
       "lowest_price": 66580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.797Z"
+      "last_checked": "2026-12-23T01:47:06.042Z"
     },
     {
       "goods_no": 6999902,
@@ -238,7 +238,7 @@
       "lowest_price": 34000,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.795Z"
+      "last_checked": "2026-12-23T01:47:06.041Z"
     },
     {
       "goods_no": 6982363,
@@ -251,7 +251,7 @@
       "lowest_price": 43440,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.547Z"
+      "last_checked": "2026-12-23T01:47:05.792Z"
     },
     {
       "goods_no": 6976462,
@@ -264,7 +264,7 @@
       "lowest_price": 45810,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.545Z"
+      "last_checked": "2026-12-23T01:47:05.791Z"
     },
     {
       "goods_no": 6976459,
@@ -277,7 +277,7 @@
       "lowest_price": 51350,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.541Z"
+      "last_checked": "2026-12-23T01:47:05.790Z"
     },
     {
       "goods_no": 6969629,
@@ -290,7 +290,7 @@
       "lowest_price": 31160,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.293Z"
+      "last_checked": "2026-12-23T01:47:05.541Z"
     },
     {
       "goods_no": 6968252,
@@ -303,7 +303,7 @@
       "lowest_price": 27490,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.291Z"
+      "last_checked": "2026-12-23T01:47:05.540Z"
     },
     {
       "goods_no": 6961131,
@@ -316,7 +316,7 @@
       "lowest_price": 76740,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.288Z"
+      "last_checked": "2026-12-23T01:47:05.539Z"
     },
     {
       "goods_no": 6948316,
@@ -329,7 +329,7 @@
       "lowest_price": 18033,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.039Z"
+      "last_checked": "2026-12-23T01:47:05.289Z"
     },
     {
       "goods_no": 6886755,
@@ -342,7 +342,7 @@
       "lowest_price": 154610,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:43.038Z"
+      "last_checked": "2026-12-23T01:47:05.289Z"
     },
     {
       "goods_no": 6736331,
@@ -355,7 +355,7 @@
       "lowest_price": 85390,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:43.036Z"
+      "last_checked": "2026-12-23T01:47:05.287Z"
     },
     {
       "goods_no": 6710467,
@@ -368,7 +368,7 @@
       "lowest_price": 36920,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.786Z"
+      "last_checked": "2026-12-23T01:47:05.038Z"
     },
     {
       "goods_no": 6710465,
@@ -381,7 +381,7 @@
       "lowest_price": 39090,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.785Z"
+      "last_checked": "2026-12-23T01:47:05.037Z"
     },
     {
       "goods_no": 6708161,
@@ -394,7 +394,7 @@
       "lowest_price": 30470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.782Z"
+      "last_checked": "2026-12-23T01:47:05.037Z"
     },
     {
       "goods_no": 6536568,
@@ -407,7 +407,7 @@
       "lowest_price": 31710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.534Z"
+      "last_checked": "2026-12-23T01:47:04.787Z"
     },
     {
       "goods_no": 6461629,
@@ -420,7 +420,7 @@
       "lowest_price": 27710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.532Z"
+      "last_checked": "2026-12-23T01:47:04.786Z"
     },
     {
       "goods_no": 6445179,
@@ -433,7 +433,7 @@
       "lowest_price": 35320,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.530Z"
+      "last_checked": "2026-12-23T01:47:04.784Z"
     },
     {
       "goods_no": 6425818,
@@ -446,7 +446,7 @@
       "lowest_price": 21990,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.282Z"
+      "last_checked": "2026-12-23T01:47:04.534Z"
     },
     {
       "goods_no": 6391691,
@@ -459,7 +459,7 @@
       "lowest_price": 32160,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.280Z"
+      "last_checked": "2026-12-23T01:47:04.534Z"
     },
     {
       "goods_no": 6263413,
@@ -472,7 +472,7 @@
       "lowest_price": 50670,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.278Z"
+      "last_checked": "2026-12-23T01:47:04.533Z"
     },
     {
       "goods_no": 6257984,
@@ -485,7 +485,7 @@
       "lowest_price": 189000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:42.029Z"
+      "last_checked": "2026-12-23T01:47:04.283Z"
     },
     {
       "goods_no": 6239250,
@@ -498,7 +498,7 @@
       "lowest_price": 20780,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.027Z"
+      "last_checked": "2026-12-23T01:47:04.282Z"
     },
     {
       "goods_no": 6237142,
@@ -511,7 +511,7 @@
       "lowest_price": 27470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:42.025Z"
+      "last_checked": "2026-12-23T01:47:04.281Z"
     },
     {
       "goods_no": 6197079,
@@ -524,7 +524,7 @@
       "lowest_price": 29170,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.777Z"
+      "last_checked": "2026-12-23T01:47:04.031Z"
     },
     {
       "goods_no": 6187200,
@@ -537,7 +537,7 @@
       "lowest_price": 45710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.775Z"
+      "last_checked": "2026-12-23T01:47:04.031Z"
     },
     {
       "goods_no": 6154424,
@@ -550,7 +550,7 @@
       "lowest_price": 29510,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.772Z"
+      "last_checked": "2026-12-23T01:47:04.030Z"
     },
     {
       "goods_no": 6103298,
@@ -563,7 +563,7 @@
       "lowest_price": 34740,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.523Z"
+      "last_checked": "2026-12-23T01:47:03.780Z"
     },
     {
       "goods_no": 6084885,
@@ -576,7 +576,7 @@
       "lowest_price": 15260,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.521Z"
+      "last_checked": "2026-12-23T01:47:03.779Z"
     },
     {
       "goods_no": 6078643,
@@ -589,7 +589,7 @@
       "lowest_price": 36200,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.519Z"
+      "last_checked": "2026-12-23T01:47:03.778Z"
     },
     {
       "goods_no": 6063096,
@@ -602,7 +602,7 @@
       "lowest_price": 31710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.271Z"
+      "last_checked": "2026-12-23T01:47:03.529Z"
     },
     {
       "goods_no": 6062891,
@@ -615,7 +615,7 @@
       "lowest_price": 50580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.268Z"
+      "last_checked": "2026-12-23T01:47:03.528Z"
     },
     {
       "goods_no": 6047897,
@@ -628,7 +628,7 @@
       "lowest_price": 425120,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.266Z"
+      "last_checked": "2026-12-23T01:47:03.527Z"
     },
     {
       "goods_no": 6040017,
@@ -641,7 +641,7 @@
       "lowest_price": 131590,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.016Z"
+      "last_checked": "2026-12-23T01:47:03.277Z"
     },
     {
       "goods_no": 6027250,
@@ -654,7 +654,7 @@
       "lowest_price": 40050,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.014Z"
+      "last_checked": "2026-12-23T01:47:03.276Z"
     },
     {
       "goods_no": 5999621,
@@ -667,7 +667,7 @@
       "lowest_price": 56070,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:41.012Z"
+      "last_checked": "2026-12-23T01:47:03.275Z"
     },
     {
       "goods_no": 5993364,
@@ -680,7 +680,7 @@
       "lowest_price": 94990,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.763Z"
+      "last_checked": "2026-12-23T01:47:03.026Z"
     },
     {
       "goods_no": 5993286,
@@ -693,7 +693,7 @@
       "lowest_price": 41080,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.761Z"
+      "last_checked": "2026-12-23T01:47:03.025Z"
     },
     {
       "goods_no": 5992266,
@@ -706,7 +706,7 @@
       "lowest_price": 80400,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:40.759Z"
+      "last_checked": "2026-12-23T01:47:03.023Z"
     },
     {
       "goods_no": 5947867,
@@ -719,7 +719,7 @@
       "lowest_price": 29440,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.510Z"
+      "last_checked": "2026-12-23T01:47:02.773Z"
     },
     {
       "goods_no": 5932663,
@@ -732,7 +732,7 @@
       "lowest_price": 25250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.508Z"
+      "last_checked": "2026-12-23T01:47:02.773Z"
     },
     {
       "goods_no": 5909598,
@@ -745,7 +745,7 @@
       "lowest_price": 49390,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.506Z"
+      "last_checked": "2026-12-23T01:47:02.772Z"
     },
     {
       "goods_no": 5908832,
@@ -758,7 +758,7 @@
       "lowest_price": 67520,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.257Z"
+      "last_checked": "2026-12-23T01:47:02.522Z"
     },
     {
       "goods_no": 5903154,
@@ -771,7 +771,7 @@
       "lowest_price": 89150,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.255Z"
+      "last_checked": "2026-12-23T01:47:02.521Z"
     },
     {
       "goods_no": 5898838,
@@ -784,7 +784,7 @@
       "lowest_price": 36560,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.253Z"
+      "last_checked": "2026-12-23T01:47:02.520Z"
     },
     {
       "goods_no": 5898780,
@@ -797,7 +797,7 @@
       "lowest_price": 30480,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.005Z"
+      "last_checked": "2026-12-23T01:47:02.271Z"
     },
     {
       "goods_no": 5885530,
@@ -810,7 +810,7 @@
       "lowest_price": 104880,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.003Z"
+      "last_checked": "2026-12-23T01:47:02.270Z"
     },
     {
       "goods_no": 5884422,
@@ -823,7 +823,7 @@
       "lowest_price": 68940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:40.001Z"
+      "last_checked": "2026-12-23T01:47:02.269Z"
     },
     {
       "goods_no": 5870347,
@@ -836,7 +836,7 @@
       "lowest_price": 41150,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.751Z"
+      "last_checked": "2026-12-23T01:47:02.020Z"
     },
     {
       "goods_no": 5866558,
@@ -849,7 +849,7 @@
       "lowest_price": 36940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.749Z"
+      "last_checked": "2026-12-23T01:47:02.019Z"
     },
     {
       "goods_no": 5600537,
@@ -862,7 +862,7 @@
       "lowest_price": 85960,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.747Z"
+      "last_checked": "2026-12-23T01:47:02.018Z"
     },
     {
       "goods_no": 5594627,
@@ -875,7 +875,7 @@
       "lowest_price": 139240,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.498Z"
+      "last_checked": "2026-12-23T01:47:01.769Z"
     },
     {
       "goods_no": 5589130,
@@ -888,7 +888,7 @@
       "lowest_price": 111750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:39.497Z"
+      "last_checked": "2026-12-23T01:47:01.768Z"
     },
     {
       "goods_no": 5561294,
@@ -901,7 +901,7 @@
       "lowest_price": 32000,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.494Z"
+      "last_checked": "2026-12-23T01:47:01.767Z"
     },
     {
       "goods_no": 5519312,
@@ -914,7 +914,7 @@
       "lowest_price": 85340,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.246Z"
+      "last_checked": "2026-12-23T01:47:01.517Z"
     },
     {
       "goods_no": 5425197,
@@ -927,7 +927,7 @@
       "lowest_price": 75060,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.244Z"
+      "last_checked": "2026-12-23T01:47:01.517Z"
     },
     {
       "goods_no": 5386037,
@@ -940,7 +940,7 @@
       "lowest_price": 98870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:39.241Z"
+      "last_checked": "2026-12-23T01:47:01.516Z"
     },
     {
       "goods_no": 5386036,
@@ -953,7 +953,7 @@
       "lowest_price": 98870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.993Z"
+      "last_checked": "2026-12-23T01:47:01.266Z"
     },
     {
       "goods_no": 5384981,
@@ -966,7 +966,7 @@
       "lowest_price": 29750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:38.992Z"
+      "last_checked": "2026-12-23T01:47:01.265Z"
     },
     {
       "goods_no": 5336355,
@@ -979,7 +979,7 @@
       "lowest_price": 34470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.989Z"
+      "last_checked": "2026-12-23T01:47:01.263Z"
     },
     {
       "goods_no": 5329359,
@@ -992,7 +992,7 @@
       "lowest_price": 78330,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.741Z"
+      "last_checked": "2026-12-23T01:47:01.014Z"
     },
     {
       "goods_no": 5319541,
@@ -1005,7 +1005,7 @@
       "lowest_price": 47830,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.739Z"
+      "last_checked": "2026-12-23T01:47:01.013Z"
     },
     {
       "goods_no": 5317182,
@@ -1018,7 +1018,7 @@
       "lowest_price": 61930,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.736Z"
+      "last_checked": "2026-12-23T01:47:01.011Z"
     },
     {
       "goods_no": 5304466,
@@ -1031,7 +1031,7 @@
       "lowest_price": 43250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.489Z"
+      "last_checked": "2026-12-23T01:47:00.761Z"
     },
     {
       "goods_no": 5304429,
@@ -1044,7 +1044,7 @@
       "lowest_price": 49400,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.486Z"
+      "last_checked": "2026-12-23T01:47:00.761Z"
     },
     {
       "goods_no": 5295279,
@@ -1057,7 +1057,7 @@
       "lowest_price": 45500,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:38.484Z"
+      "last_checked": "2026-12-23T01:47:00.760Z"
     },
     {
       "goods_no": 5294605,
@@ -1070,7 +1070,7 @@
       "lowest_price": 31870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.237Z"
+      "last_checked": "2026-12-23T01:47:00.510Z"
     },
     {
       "goods_no": 5290721,
@@ -1083,7 +1083,7 @@
       "lowest_price": 57140,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.235Z"
+      "last_checked": "2026-12-23T01:47:00.509Z"
     },
     {
       "goods_no": 5288154,
@@ -1096,7 +1096,7 @@
       "lowest_price": 49390,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:38.231Z"
+      "last_checked": "2026-12-23T01:47:00.507Z"
     },
     {
       "goods_no": 5180505,
@@ -1109,7 +1109,7 @@
       "lowest_price": 13940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.983Z"
+      "last_checked": "2026-12-23T01:47:00.258Z"
     },
     {
       "goods_no": 5152785,
@@ -1122,7 +1122,7 @@
       "lowest_price": 21120,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.981Z"
+      "last_checked": "2026-12-23T01:47:00.256Z"
     },
     {
       "goods_no": 5148062,
@@ -1135,7 +1135,7 @@
       "lowest_price": 73210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.978Z"
+      "last_checked": "2026-12-23T01:47:00.255Z"
     },
     {
       "goods_no": 5087207,
@@ -1148,7 +1148,7 @@
       "lowest_price": 39900,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:37.730Z"
+      "last_checked": "2026-12-23T01:47:00.005Z"
     },
     {
       "goods_no": 5049024,
@@ -1161,7 +1161,7 @@
       "lowest_price": 20730,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.728Z"
+      "last_checked": "2026-12-23T01:47:00.005Z"
     },
     {
       "goods_no": 5045545,
@@ -1174,7 +1174,7 @@
       "lowest_price": 21540,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.725Z"
+      "last_checked": "2026-12-23T01:47:00.003Z"
     },
     {
       "goods_no": 5021834,
@@ -1187,7 +1187,7 @@
       "lowest_price": 28770,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.476Z"
+      "last_checked": "2026-12-23T01:46:59.754Z"
     },
     {
       "goods_no": 4987284,
@@ -1200,7 +1200,7 @@
       "lowest_price": 26040,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.474Z"
+      "last_checked": "2026-12-23T01:46:59.753Z"
     },
     {
       "goods_no": 4987277,
@@ -1213,7 +1213,7 @@
       "lowest_price": 39810,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.472Z"
+      "last_checked": "2026-12-23T01:46:59.752Z"
     },
     {
       "goods_no": 4929606,
@@ -1226,7 +1226,7 @@
       "lowest_price": 32210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.224Z"
+      "last_checked": "2026-12-23T01:46:59.503Z"
     },
     {
       "goods_no": 4862750,
@@ -1239,7 +1239,7 @@
       "lowest_price": 32890,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:37.222Z"
+      "last_checked": "2026-12-23T01:46:59.502Z"
     },
     {
       "goods_no": 4787010,
@@ -1252,7 +1252,7 @@
       "lowest_price": 84500,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:37.219Z"
+      "last_checked": "2026-12-23T01:46:59.501Z"
     },
     {
       "goods_no": 4767951,
@@ -1265,7 +1265,7 @@
       "lowest_price": 31170,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.971Z"
+      "last_checked": "2026-12-23T01:46:59.252Z"
     },
     {
       "goods_no": 4752738,
@@ -1278,7 +1278,7 @@
       "lowest_price": 78400,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:36.969Z"
+      "last_checked": "2026-12-23T01:46:59.251Z"
     },
     {
       "goods_no": 4699443,
@@ -1291,7 +1291,7 @@
       "lowest_price": 15900,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:36.967Z"
+      "last_checked": "2026-12-23T01:46:59.250Z"
     },
     {
       "goods_no": 4663718,
@@ -1304,7 +1304,7 @@
       "lowest_price": 59370,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.718Z"
+      "last_checked": "2026-12-23T01:46:59.001Z"
     },
     {
       "goods_no": 4655025,
@@ -1317,7 +1317,7 @@
       "lowest_price": 20290,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.717Z"
+      "last_checked": "2026-12-23T01:46:59.000Z"
     },
     {
       "goods_no": 4645216,
@@ -1330,7 +1330,7 @@
       "lowest_price": 126750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:36.715Z"
+      "last_checked": "2026-12-23T01:46:58.998Z"
     },
     {
       "goods_no": 4593461,
@@ -1343,7 +1343,7 @@
       "lowest_price": 15000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:36.466Z"
+      "last_checked": "2026-12-23T01:46:58.749Z"
     },
     {
       "goods_no": 4483656,
@@ -1356,7 +1356,7 @@
       "lowest_price": 85340,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.464Z"
+      "last_checked": "2026-12-23T01:46:58.748Z"
     },
     {
       "goods_no": 4463982,
@@ -1369,7 +1369,7 @@
       "lowest_price": 47640,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.461Z"
+      "last_checked": "2026-12-23T01:46:58.747Z"
     },
     {
       "goods_no": 4400540,
@@ -1382,7 +1382,7 @@
       "lowest_price": 69000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:36.213Z"
+      "last_checked": "2026-12-23T01:46:58.497Z"
     },
     {
       "goods_no": 4356796,
@@ -1395,7 +1395,7 @@
       "lowest_price": 73210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.211Z"
+      "last_checked": "2026-12-23T01:46:58.496Z"
     },
     {
       "goods_no": 4326393,
@@ -1408,7 +1408,7 @@
       "lowest_price": 33250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:36.208Z"
+      "last_checked": "2026-12-23T01:46:58.495Z"
     },
     {
       "goods_no": 4318462,
@@ -1421,7 +1421,7 @@
       "lowest_price": 41710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.960Z"
+      "last_checked": "2026-12-23T01:46:58.245Z"
     },
     {
       "goods_no": 4300665,
@@ -1434,7 +1434,7 @@
       "lowest_price": 48070,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.958Z"
+      "last_checked": "2026-12-23T01:46:58.244Z"
     },
     {
       "goods_no": 4272768,
@@ -1447,7 +1447,7 @@
       "lowest_price": 34270,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.955Z"
+      "last_checked": "2026-12-23T01:46:58.242Z"
     },
     {
       "goods_no": 4246352,
@@ -1460,7 +1460,7 @@
       "lowest_price": 31250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.708Z"
+      "last_checked": "2026-12-23T01:46:57.993Z"
     },
     {
       "goods_no": 4104562,
@@ -1473,7 +1473,7 @@
       "lowest_price": 41140,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.706Z"
+      "last_checked": "2026-12-23T01:46:57.992Z"
     },
     {
       "goods_no": 4042935,
@@ -1486,7 +1486,7 @@
       "lowest_price": 34650,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.702Z"
+      "last_checked": "2026-12-23T01:46:57.991Z"
     },
     {
       "goods_no": 4026545,
@@ -1499,7 +1499,7 @@
       "lowest_price": 47990,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:35.456Z"
+      "last_checked": "2026-12-23T01:46:57.741Z"
     },
     {
       "goods_no": 3982118,
@@ -1512,7 +1512,7 @@
       "lowest_price": 18920,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.452Z"
+      "last_checked": "2026-12-23T01:46:57.741Z"
     },
     {
       "goods_no": 3933001,
@@ -1525,7 +1525,7 @@
       "lowest_price": 119000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:35.450Z"
+      "last_checked": "2026-12-23T01:46:57.740Z"
     },
     {
       "goods_no": 3830107,
@@ -1538,7 +1538,7 @@
       "lowest_price": 40830,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.202Z"
+      "last_checked": "2026-12-23T01:46:57.490Z"
     },
     {
       "goods_no": 3813584,
@@ -1551,7 +1551,7 @@
       "lowest_price": 22820,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.200Z"
+      "last_checked": "2026-12-23T01:46:57.489Z"
     },
     {
       "goods_no": 3793560,
@@ -1564,7 +1564,7 @@
       "lowest_price": 40690,
       "lowest_price_date": "2026-11-11",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:35.197Z"
+      "last_checked": "2026-12-23T01:46:57.488Z"
     },
     {
       "goods_no": 3792018,
@@ -1577,7 +1577,7 @@
       "lowest_price": 36560,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.950Z"
+      "last_checked": "2026-12-23T01:46:57.239Z"
     },
     {
       "goods_no": 3788359,
@@ -1590,7 +1590,7 @@
       "lowest_price": 68350,
       "lowest_price_date": "2026-11-08",
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:34.949Z"
+      "last_checked": "2026-12-23T01:46:57.238Z"
     },
     {
       "goods_no": 3774989,
@@ -1603,7 +1603,7 @@
       "lowest_price": 26960,
       "lowest_price_date": "2026-10-01",
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:34.945Z"
+      "last_checked": "2026-12-23T01:46:57.235Z"
     },
     {
       "goods_no": 3646381,
@@ -1616,7 +1616,7 @@
       "lowest_price": 49010,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.698Z"
+      "last_checked": "2026-12-23T01:46:56.985Z"
     },
     {
       "goods_no": 3435698,
@@ -1629,7 +1629,7 @@
       "lowest_price": 42730,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.696Z"
+      "last_checked": "2026-12-23T01:46:56.985Z"
     },
     {
       "goods_no": 3155225,
@@ -1642,7 +1642,7 @@
       "lowest_price": 18830,
       "lowest_price_date": "2026-11-09",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.694Z"
+      "last_checked": "2026-12-23T01:46:56.983Z"
     },
     {
       "goods_no": 3155223,
@@ -1655,7 +1655,7 @@
       "lowest_price": 28760,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.445Z"
+      "last_checked": "2026-12-23T01:46:56.734Z"
     },
     {
       "goods_no": 2995103,
@@ -1668,7 +1668,7 @@
       "lowest_price": 19990,
       "lowest_price_date": "2026-09-12",
       "is_sold_out": true,
-      "last_checked": "2026-12-23T01:44:34.443Z"
+      "last_checked": "2026-12-23T01:46:56.733Z"
     },
     {
       "goods_no": 2915811,
@@ -1681,7 +1681,7 @@
       "lowest_price": 55760,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.441Z"
+      "last_checked": "2026-12-23T01:46:56.732Z"
     },
     {
       "goods_no": 2767054,
@@ -1694,7 +1694,7 @@
       "lowest_price": 48650,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.193Z"
+      "last_checked": "2026-12-23T01:46:56.483Z"
     },
     {
       "goods_no": 2741521,
@@ -1707,7 +1707,7 @@
       "lowest_price": 40920,
       "lowest_price_date": "2026-11-09",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.191Z"
+      "last_checked": "2026-12-23T01:46:56.481Z"
     },
     {
       "goods_no": 2741233,
@@ -1720,7 +1720,7 @@
       "lowest_price": 71900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:34.188Z"
+      "last_checked": "2026-12-23T01:46:56.481Z"
     },
     {
       "goods_no": 2725419,
@@ -1733,7 +1733,7 @@
       "lowest_price": 48510,
       "lowest_price_date": "2026-10-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.939Z"
+      "last_checked": "2026-12-23T01:46:56.231Z"
     },
     {
       "goods_no": 2705799,
@@ -1746,7 +1746,7 @@
       "lowest_price": 26690,
       "lowest_price_date": "2026-11-16",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.937Z"
+      "last_checked": "2026-12-23T01:46:56.230Z"
     },
     {
       "goods_no": 2670691,
@@ -1759,7 +1759,7 @@
       "lowest_price": 31670,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.935Z"
+      "last_checked": "2026-12-23T01:46:56.229Z"
     },
     {
       "goods_no": 2559402,
@@ -1772,7 +1772,7 @@
       "lowest_price": 23610,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.687Z"
+      "last_checked": "2026-12-23T01:46:55.979Z"
     },
     {
       "goods_no": 2341126,
@@ -1785,7 +1785,7 @@
       "lowest_price": 77420,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.685Z"
+      "last_checked": "2026-12-23T01:46:55.979Z"
     },
     {
       "goods_no": 2156295,
@@ -1798,7 +1798,7 @@
       "lowest_price": 201810,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.682Z"
+      "last_checked": "2026-12-23T01:46:55.978Z"
     },
     {
       "goods_no": 732703,
@@ -1811,7 +1811,7 @@
       "lowest_price": 50940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.434Z"
+      "last_checked": "2026-12-23T01:46:55.728Z"
     },
     {
       "goods_no": 595040,
@@ -1824,7 +1824,7 @@
       "lowest_price": 161101,
       "lowest_price_date": "2026-10-04",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.432Z"
+      "last_checked": "2026-12-23T01:46:55.727Z"
     },
     {
       "goods_no": 595038,
@@ -1837,7 +1837,20 @@
       "lowest_price": 187471,
       "lowest_price_date": "2026-10-13",
       "is_sold_out": false,
-      "last_checked": "2026-12-23T01:44:33.397Z"
+      "last_checked": "2026-12-23T01:46:55.440Z"
+    },
+    {
+      "goods_no": 4309651,
+      "goods_name": "[VIP] 긴팔 코튼 카라 니트 멜란지 브라운",
+      "brand_name": "애습",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/4309651",
+      "current_price": 50990,
+      "lowest_price": 46040,
+      "lowest_price_date": "2026-09-22",
+      "is_sold_out": true,
+      "last_checked": "2026-12-23T01:46:23.329Z"
     },
     {
       "goods_no": 595039,
@@ -1851,19 +1864,6 @@
       "lowest_price_date": "2026-10-23",
       "is_sold_out": false,
       "last_checked": "2026-12-22T10:48:48.637Z"
-    },
-    {
-      "goods_no": 4309651,
-      "goods_name": "[VIP] 긴팔 코튼 카라 니트 멜란지 브라운",
-      "brand_name": "애습",
-      "source": "like",
-      "status": "SOLDOUT",
-      "url": "https://www.musinsa.com/products/4309651",
-      "current_price": 50990,
-      "lowest_price": 46040,
-      "lowest_price_date": "2026-09-22",
-      "is_sold_out": true,
-      "last_checked": "2026-11-17T08:25:28.127Z"
     },
     {
       "goods_no": 3659649,
