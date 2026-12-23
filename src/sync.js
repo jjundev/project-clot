@@ -179,7 +179,8 @@ export async function syncLikedItemsFromMusinsa({
 
   // 2. Detect unliked items (with safety guardrail against partial scroll/crawl cutoff)
   const allDbItems = dbInstance.getAllItems();
-  const currentActiveVipCount = allDbItems.filter((i) => i.source === 'like' && i.status === 'ACTIVE').length;
+  const isTrackedLike = (i) => i.source === 'like' && (i.status === 'ACTIVE' || i.status === 'SOLDOUT');
+  const currentActiveVipCount = allDbItems.filter(isTrackedLike).length;
 
   // Safety guardrail: If DB had substantial active items (>= 10) but remote returned suspiciously few (< 40% of DB count),
   // or if the HTTPS like list had a small shortfall vs tab total, skip unliking to protect data integrity.
@@ -195,7 +196,7 @@ export async function syncLikedItemsFromMusinsa({
     );
   } else {
     for (const item of allDbItems) {
-      if (item.source === 'like' && item.status === 'ACTIVE') {
+      if (isTrackedLike(item)) {
         if (!remoteGoodsNoSet.has(item.goods_no)) {
           dbInstance.updateItemStatus(item.goods_no, 'UNLIKED');
           summary.unlikedItems.push(item);

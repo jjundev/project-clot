@@ -188,11 +188,13 @@ export function runAudit({
   // Dimension 3: Auth Coverage (OpenCLI/HTTPS my_price OR cloud JSON-API coupon_price/estimated_my_price)
   let authRate = { verdict: 'PASS', details: '' };
   const myPriceCount = dbReport.myPriceCount || 0;
+  const jsonPricedCount = dbReport.jsonPricedCount || 0;
   const isCloudJsonAuthRun =
     dbReport.dailyRun?.mode === 'full' &&
-    myPriceCount === 0 &&
+    myPriceCount < distinctLogged &&
+    jsonPricedCount > myPriceCount &&
     ((dbReport.couponPriceCount || 0) > 0 || (dbReport.estimatedPriceCount || 0) > 0);
-  const authCount = isCloudJsonAuthRun ? Math.min(distinctLogged, dbReport.jsonPricedCount || 0) : myPriceCount;
+  const authCount = isCloudJsonAuthRun ? Math.min(distinctLogged, Math.max(myPriceCount, jsonPricedCount)) : myPriceCount;
   const authRatio = distinctLogged > 0 ? (authCount / distinctLogged) : 0;
   const authPercent = (authRatio * 100).toFixed(1);
 

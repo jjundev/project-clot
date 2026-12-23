@@ -176,6 +176,27 @@ describe('Cloud JSON-API likes extraction and small shortfall tolerance', () => 
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  test('syncLikedItemsFromMusinsa marks absent SOLDOUT liked items as UNLIKED when list is complete', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clot-sync-soldout-'));
+    const dbi = new ClotDatabase(path.join(tmpDir, 'prices.db'));
+    try {
+      dbi.upsertItem({ goods_no: 1, goods_name: 'Active', brand_name: 'B', url: 'u1', source: 'like', status: 'ACTIVE' });
+      dbi.upsertItem({ goods_no: 2, goods_name: 'OldSoldOut', brand_name: 'B', url: 'u2', source: 'like', status: 'SOLDOUT' });
+      const summary = await syncLikedItemsFromMusinsa({
+        dbInstance: dbi,
+        sessionProvider: async () => COOKIE,
+        httpsFetchFn: async () => [{ goodsNo: 1, goodsName: 'Active', brandName: 'B', isSoldOut: false }],
+        httpsDelayMs: 0,
+        allowOpenCli: false,
+      });
+      assert.deepEqual(summary.unlikedItems.map((i) => i.goods_no), [2]);
+      assert.equal(dbi.getItem(2).status, 'UNLIKED');
+    } finally {
+      dbi.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('fetchJsonApiPriceInfo', () => {
@@ -442,6 +463,21 @@ describe('Audit cloud JSON-API recognition', () => {
       assert.match(audit.dimensions.authRate.details, /JSON API/);
       assert.equal(audit.metrics.authPercent, 100);
       assert.match(formatAuditTerminal(audit), /3\. Auth Coverage:\s+✅ PASS/);
+
+      // Hybrid day: some items also carry my_price alongside JSON-API coupon_price -> still PASS
+      dbi.recordPriceLog({
+        goods_no: 1,
+        date: '2026-12-23',
+        normal_price: 80000,
+        sale_price: 70000,
+        coupon_price: 60000,
+        my_price: 52000,
+        estimated_my_price: 55000,
+        is_sold_out: 0,
+      });
+      const hybridAudit = runAudit({ dateStr: '2026-12-23', dbInstance: dbi, logDir, dataDir });
+      assert.equal(hybridAudit.overallVerdict, 'PASS');
+      assert.equal(hybridAudit.dimensions.authRate.verdict, 'PASS');
     } finally {
       dbi.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
