@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T10:50:48.534Z",
+  "updated_at": "2026-12-23T00:31:57.205Z",
   "total_items": 1056,
   "active_items": 622,
   "soldout_items": 17,
@@ -17,7 +17,7 @@
       "lowest_price": 40690,
       "lowest_price_date": "2026-11-11",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:48.229Z"
+      "last_checked": "2026-12-23T00:31:56.894Z"
     },
     {
       "goods_no": 3788359,
@@ -30,7 +30,7 @@
       "lowest_price": 68350,
       "lowest_price_date": "2026-11-08",
       "is_sold_out": true,
-      "last_checked": "2026-12-22T10:50:48.226Z"
+      "last_checked": "2026-12-23T00:31:56.891Z"
     },
     {
       "goods_no": 3774989,
@@ -43,7 +43,7 @@
       "lowest_price": 26960,
       "lowest_price_date": "2026-10-01",
       "is_sold_out": true,
-      "last_checked": "2026-12-22T10:50:48.215Z"
+      "last_checked": "2026-12-23T00:31:56.877Z"
     },
     {
       "goods_no": 3155225,
@@ -56,7 +56,7 @@
       "lowest_price": 18830,
       "lowest_price_date": "2026-11-09",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:47.973Z"
+      "last_checked": "2026-12-23T00:31:56.638Z"
     },
     {
       "goods_no": 2995103,
@@ -69,7 +69,7 @@
       "lowest_price": 19990,
       "lowest_price_date": "2026-09-12",
       "is_sold_out": true,
-      "last_checked": "2026-12-22T10:50:47.964Z"
+      "last_checked": "2026-12-23T00:31:56.625Z"
     },
     {
       "goods_no": 2915811,
@@ -82,7 +82,7 @@
       "lowest_price": 55760,
       "lowest_price_date": "2026-12-22",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:47.721Z"
+      "last_checked": "2026-12-23T00:31:56.374Z"
     },
     {
       "goods_no": 2741521,
@@ -95,7 +95,7 @@
       "lowest_price": 40920,
       "lowest_price_date": "2026-11-09",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:41.899Z"
+      "last_checked": "2026-12-23T00:31:50.559Z"
     },
     {
       "goods_no": 2725419,
@@ -108,7 +108,7 @@
       "lowest_price": 48510,
       "lowest_price_date": "2026-10-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:41.647Z"
+      "last_checked": "2026-12-23T00:31:50.308Z"
     },
     {
       "goods_no": 2705799,
@@ -121,7 +121,7 @@
       "lowest_price": 26690,
       "lowest_price_date": "2026-11-16",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:41.631Z"
+      "last_checked": "2026-12-23T00:31:50.301Z"
     },
     {
       "goods_no": 2559402,
@@ -134,7 +134,7 @@
       "lowest_price": 23610,
       "lowest_price_date": "2026-10-14",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:41.394Z"
+      "last_checked": "2026-12-23T00:31:50.056Z"
     },
     {
       "goods_no": 595040,
@@ -147,7 +147,7 @@
       "lowest_price": 161101,
       "lowest_price_date": "2026-10-04",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:35.279Z"
+      "last_checked": "2026-12-23T00:31:43.931Z"
     },
     {
       "goods_no": 595038,
@@ -160,7 +160,7 @@
       "lowest_price": 187471,
       "lowest_price_date": "2026-10-13",
       "is_sold_out": false,
-      "last_checked": "2026-12-22T10:50:35.258Z"
+      "last_checked": "2026-12-23T00:31:43.910Z"
     },
     {
       "goods_no": 595039,
