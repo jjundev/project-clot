@@ -47,6 +47,12 @@ export function exportDashboardBase(
         r.coupon_name ||
           (r.coupon_discount > 0 ? "쿠폰 적용가" : "나의 할인가"),
         r.coupon_discount || 0,
+        null,
+        r.my_price != null
+          ? "MUSINSA_MY"
+          : r.estimated_my_price != null
+            ? "MUSINSA_ESTIMATED"
+            : null,
       ]);
     sink.add({
       n: Number(g.goods_no),

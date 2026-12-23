@@ -335,6 +335,36 @@ export class ClotDatabase {
     return map;
   }
 
+  /** Historical post-coupon discount percentages per goods from authenticated my_price rows. */
+  getHistoricalPostCouponRatios(goodsNos = []) {
+    const map = new Map();
+    if (!Array.isArray(goodsNos) || goodsNos.length === 0) return map;
+    const placeholders = goodsNos.map(() => '?').join(',');
+    const rows = this.db
+      .prepare(
+        `SELECT goods_no, sale_price, COALESCE(coupon_discount, 0) AS coupon_discount, my_price
+         FROM price_logs
+         WHERE my_price IS NOT NULL
+           AND sale_price IS NOT NULL
+           AND goods_no IN (${placeholders})`
+      )
+      .all(...goodsNos.map(Number));
+    for (const r of rows) {
+      const afterCoupon = Number(r.sale_price) - Number(r.coupon_discount || 0);
+      if (!Number.isFinite(afterCoupon) || afterCoupon <= 0) continue;
+      const discPct = (1 - Number(r.my_price) / afterCoupon) * 100;
+      if (!Number.isFinite(discPct)) continue;
+      const key = Number(r.goods_no);
+      let list = map.get(key);
+      if (!list) {
+        list = [];
+        map.set(key, list);
+      }
+      list.push(discPct);
+    }
+    return map;
+  }
+
   recordPriceLog({
     goods_no,
     date,

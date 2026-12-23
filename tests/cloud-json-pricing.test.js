@@ -13,11 +13,12 @@ import {
   LIKES_TOTAL_LAG_TOLERANCE,
 } from '../src/likes-https.js';
 import { syncLikedItemsFromMusinsa } from '../src/sync.js';
-import { fetchJsonApiPriceInfo, SessionExpiredError } from '../src/myprice.js';
+import { fetchJsonApiPriceInfo, classifyPolicyTier, SessionExpiredError } from '../src/myprice.js';
 import { collectPricesForActiveItems, collectJsonApiPrices } from '../src/collector.js';
 import { runAudit, formatAuditTerminal } from '../src/audit.js';
 import { handleCloudRenewCookie, parseArgs } from '../src/cli.js';
 import { estimateMemberPrice } from '../src/discovery.js';
+import { notifySessionLost } from '../src/notifier.js';
 
 const COOKIE = 'app_atk=secret-atk; app_rtk=secret-rtk';
 const FIRST = `${LIKED_GOODS_URL}?size=30`;
@@ -534,5 +535,214 @@ describe('cloud-renew-cookie CLI command', () => {
     const b = parseArgs(['cloud-renew-cookie', '--no-dispatch']);
     assert.equal(b.command, 'cloud-renew-cookie');
     assert.equal(b.flags['no-dispatch'], true);
+  });
+});
+
+describe('VIP policy tier calibration from historical my_price logs', () => {
+  test('classifyPolicyTier maps median post-coupon discount into discrete policy tiers', () => {
+    assert.deepEqual(classifyPolicyTier([]), {
+      tier: 'default',
+      isRestrictedUsePoint: false,
+      isLimitedDc: false,
+    });
+    assert.deepEqual(classifyPolicyTier(null), {
+      tier: 'default',
+      isRestrictedUsePoint: false,
+      isLimitedDc: false,
+    });
+    assert.deepEqual(classifyPolicyTier([0, 0, 0.2]), {
+      tier: 'restricted',
+      isRestrictedUsePoint: true,
+      isLimitedDc: true,
+    });
+    assert.deepEqual(classifyPolicyTier([1.5, 1.5, 1.4]), {
+      tier: 'restricted',
+      isRestrictedUsePoint: true,
+      isLimitedDc: false,
+    });
+    assert.deepEqual(classifyPolicyTier([7.0, 6.99, 7.01]), {
+      tier: 'point_only',
+      isRestrictedUsePoint: false,
+      isLimitedDc: true,
+    });
+    assert.deepEqual(classifyPolicyTier([8.4, 8.39, 8.41]), {
+      tier: 'grade_and_point',
+      isRestrictedUsePoint: false,
+      isLimitedDc: false,
+    });
+    // One-time card promo spike (>10.5%) must not distort median tier for a point-only item
+    assert.deepEqual(classifyPolicyTier([7.0, 7.0, 14.5, 6.98, 7.01]), {
+      tier: 'point_only',
+      isRestrictedUsePoint: false,
+      isLimitedDc: true,
+    });
+    // Ignores NaN / Infinity
+    assert.deepEqual(classifyPolicyTier([NaN, Infinity, 0, 0]), {
+      tier: 'restricted',
+      isRestrictedUsePoint: true,
+      isLimitedDc: true,
+    });
+  });
+
+  test('db.getHistoricalPostCouponRatios computes post-coupon discount pct per goods_no', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clot-policy-ratios-'));
+    const dbi = new ClotDatabase(path.join(tmpDir, 'prices.db'));
+    try {
+      dbi.upsertItem({ goods_no: 5329359, goods_name: '아디다스', brand_name: '아디다스', url: 'u1' });
+      dbi.upsertItem({ goods_no: 6047897, goods_name: '폴로', brand_name: '폴로', url: 'u2' });
+      // Restricted (0% post-coupon discount)
+      dbi.recordPriceLog({
+        goods_no: 5329359,
+        date: '2026-11-10',
+        sale_price: 100000,
+        coupon_discount: 10000,
+        my_price: 90000,
+      });
+      // Point-only (7% post-coupon discount)
+      dbi.recordPriceLog({
+        goods_no: 6047897,
+        date: '2026-11-10',
+        sale_price: 100000,
+        coupon_discount: 0,
+        my_price: 93000,
+      });
+      // Null my_price row must be ignored
+      dbi.recordPriceLog({
+        goods_no: 5329359,
+        date: '2026-12-23',
+        sale_price: 100000,
+        coupon_discount: 14500,
+        my_price: null,
+        estimated_my_price: 78330,
+      });
+      // Invalid afterCoupon <= 0 row must be ignored
+      dbi.recordPriceLog({
+        goods_no: 6047897,
+        date: '2026-11-11',
+        sale_price: 10000,
+        coupon_discount: 10000,
+        my_price: 0,
+      });
+
+      assert.equal(dbi.getHistoricalPostCouponRatios([]).size, 0);
+      const map = dbi.getHistoricalPostCouponRatios([5329359, 6047897, 9999999]);
+      assert.equal(map.get(5329359).length, 1);
+      assert.ok(Math.abs(map.get(5329359)[0] - 0) < 0.01);
+      assert.equal(map.get(6047897).length, 1);
+      assert.ok(Math.abs(map.get(6047897)[0] - 7) < 0.01);
+      assert.equal(map.has(9999999), false);
+    } finally {
+      dbi.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('fetchJsonApiPriceInfo applies policyTier flags and exposes them on result', async () => {
+    const item = {
+      goodsNo: 5329359,
+      goodsName: '아디다스',
+      brandName: '아디다스',
+      brand: 'adidas',
+      normalPrice: 100000,
+      salePrice: 95000,
+      couponPrice: 85500,
+      isSoldOut: false,
+    };
+    const fetchFn = fakeFetch(() => ({
+      status: 200,
+      body: { meta: { result: 'SUCCESS' }, data: { list: [{ couponName: '10% 쿠폰', salePrice: 9500 }] } },
+    }));
+
+    const restricted = await fetchJsonApiPriceInfo(item, {
+      cookie: COOKIE,
+      fetchFn,
+      retryDelayMs: 0,
+      policyTier: { tier: 'restricted', isRestrictedUsePoint: true, isLimitedDc: true },
+    });
+    assert.equal(restricted.couponPrice, 85500);
+    assert.equal(restricted.estimatedMyPrice, 85500);
+    assert.equal(restricted.isRestrictedUsePoint, true);
+    assert.equal(restricted.isLimitedDc, true);
+
+    const pointOnly = await fetchJsonApiPriceInfo(item, {
+      cookie: COOKIE,
+      fetchFn,
+      retryDelayMs: 0,
+      policyTier: { tier: 'point_only', isRestrictedUsePoint: false, isLimitedDc: true },
+    });
+    assert.equal(pointOnly.estimatedMyPrice, estimateMemberPrice(85500, false, { isLimitedDc: true }));
+    assert.equal(pointOnly.isRestrictedUsePoint, false);
+    assert.equal(pointOnly.isLimitedDc, true);
+  });
+
+  test('collectPricesForActiveItems calibrates estimated_my_price per item from DB history', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clot-calibrated-collect-'));
+    const dbi = new ClotDatabase(path.join(tmpDir, 'prices.db'));
+    try {
+      // 5329359: historical restricted (0% discount after coupon)
+      dbi.upsertItem({ goods_no: 5329359, goods_name: '아디다스', brand_name: '아디다스', url: 'u1', source: 'like', status: 'ACTIVE' });
+      dbi.recordPriceLog({ goods_no: 5329359, date: '2026-11-10', sale_price: 100000, coupon_discount: 10000, my_price: 90000 });
+      dbi.recordPriceLog({ goods_no: 5329359, date: '2026-11-17', sale_price: 100000, coupon_discount: 10000, my_price: 90000 });
+
+      // 6047897: historical point-only (7% discount after coupon)
+      dbi.upsertItem({ goods_no: 6047897, goods_name: '폴로', brand_name: '폴로', url: 'u2', source: 'like', status: 'ACTIVE' });
+      dbi.recordPriceLog({ goods_no: 6047897, date: '2026-11-17', sale_price: 100000, coupon_discount: 0, my_price: 93000 });
+
+      // 7777777: new item with no my_price history -> default 8.4%
+      dbi.upsertItem({ goods_no: 7777777, goods_name: '신규', brand_name: '브랜드', url: 'u3', source: 'like', status: 'ACTIVE' });
+
+      const likedPriceMap = new Map([
+        [5329359, { goodsNo: 5329359, goodsName: '아디다스', brandName: '아디다스', brand: 'adidas', normalPrice: 100000, salePrice: 95000, couponPrice: 85500, isSoldOut: false }],
+        [6047897, { goodsNo: 6047897, goodsName: '폴로', brandName: '폴로', brand: 'polo', normalPrice: 100000, salePrice: 100000, couponPrice: 100000, isSoldOut: false }],
+        [7777777, { goodsNo: 7777777, goodsName: '신규', brandName: '브랜드', brand: 'brand', normalPrice: 100000, salePrice: 100000, couponPrice: 100000, isSoldOut: false }],
+      ]);
+
+      const mockFetch = fakeFetch(() => ({ status: 200, body: { meta: { result: 'SUCCESS' }, data: { list: [] } } }));
+
+      await collectPricesForActiveItems({
+        dbInstance: dbi,
+        source: 'like',
+        skipOpenCli: true,
+        likesSynced: true,
+        sessionProvider: async () => COOKIE,
+        likedPriceMap,
+        jsonFetchFn: (item, opts) => fetchJsonApiPriceInfo(item, { ...opts, fetchFn: mockFetch, retryDelayMs: 0 }),
+        jsonDelayMs: 0,
+        delayMs: 0,
+      });
+
+      assert.equal(dbi.getLatestPrice(5329359).estimated_my_price, 85500);
+      assert.equal(dbi.getLatestPrice(6047897).estimated_my_price, estimateMemberPrice(100000, false, { isLimitedDc: true }));
+      assert.equal(dbi.getLatestPrice(7777777).estimated_my_price, estimateMemberPrice(100000, false));
+    } finally {
+      dbi.close();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  test('notifySessionLost({ cloudOnly: true }) sends cloud-renew-cookie guidance via Telegram', async () => {
+    const prevToken = process.env.TELEGRAM_BOT_TOKEN;
+    const prevChat = process.env.TELEGRAM_CHAT_ID;
+    process.env.TELEGRAM_BOT_TOKEN = 'test-token';
+    process.env.TELEGRAM_CHAT_ID = 'test-chat';
+    try {
+      const sent = [];
+      const ok = await notifySessionLost({
+        cloudOnly: true,
+        fetchFn: async (url, init) => {
+          sent.push({ url, body: JSON.parse(init.body) });
+          return { ok: true };
+        },
+      });
+      assert.equal(ok, true);
+      assert.equal(sent.length, 1);
+      assert.match(sent[0].body.text, /cloud-renew-cookie/);
+      assert.doesNotMatch(sent[0].body.text, /Chrome에서/);
+    } finally {
+      if (prevToken === undefined) delete process.env.TELEGRAM_BOT_TOKEN;
+      else process.env.TELEGRAM_BOT_TOKEN = prevToken;
+      if (prevChat === undefined) delete process.env.TELEGRAM_CHAT_ID;
+      else process.env.TELEGRAM_CHAT_ID = prevChat;
+    }
   });
 });

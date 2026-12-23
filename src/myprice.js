@@ -98,13 +98,36 @@ async function fetchJson(url, headers, fetchFn) {
 export const COUPON_API_URL = 'https://api.musinsa.com/api2/coupon/coupons/getUsableCouponsByGoodsNo';
 
 /**
+ * Classifies a product's discrete member-grade / reward-point discount policy
+ * from its historical post-coupon discount percentages (`(1 - my_price / afterCoupon) * 100`).
+ * Using median + discrete tiers prevents one-time card promo spikes (>10.5%) from locking in.
+ */
+export function classifyPolicyTier(discountPcts = []) {
+  if (!Array.isArray(discountPcts) || discountPcts.length === 0) {
+    return { tier: 'default', isRestrictedUsePoint: false, isLimitedDc: false };
+  }
+  const sorted = discountPcts.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  if (sorted.length === 0) {
+    return { tier: 'default', isRestrictedUsePoint: false, isLimitedDc: false };
+  }
+  const med = sorted[Math.floor(sorted.length / 2)];
+  if (med < 3.5) {
+    return { tier: 'restricted', isRestrictedUsePoint: true, isLimitedDc: med < 0.75 };
+  }
+  if (med < 7.75) {
+    return { tier: 'point_only', isRestrictedUsePoint: false, isLimitedDc: true };
+  }
+  return { tier: 'grade_and_point', isRestrictedUsePoint: false, isLimitedDc: false };
+}
+
+/**
  * Cloud-safe VIP pricing via non-Cloudflare-blocked JSON APIs:
  * combines the liked-list snapshot (like.musinsa.com) with per-item usable coupons (api.musinsa.com).
  * Never fetches www.musinsa.com/products/:id or goods-detail.musinsa.com.
  */
 export async function fetchJsonApiPriceInfo(
   likedItem,
-  { cookie, fetchFn = fetch, onSetCookie = null, retryDelayMs = 1500 } = {}
+  { cookie, fetchFn = fetch, onSetCookie = null, retryDelayMs = 1500, policyTier = null } = {}
 ) {
   const goodsNo = Number(likedItem.goodsNo);
   const goodsName = likedItem.goodsName || '';
@@ -226,7 +249,11 @@ export async function fetchJsonApiPriceInfo(
     }
   }
 
-  const estimatedMyPrice = couponPrice ? estimateMemberPrice(couponPrice, false) : null;
+  const isRestrictedUsePoint = Boolean(policyTier?.isRestrictedUsePoint);
+  const isLimitedDc = Boolean(policyTier?.isLimitedDc);
+  const estimatedMyPrice = couponPrice
+    ? estimateMemberPrice(couponPrice, isRestrictedUsePoint, { isLimitedDc })
+    : null;
   let saleRate = likedItem.saleRate ?? 0;
   if (!saleRate && normalPrice && couponPrice && normalPrice > couponPrice) {
     saleRate = Math.round(((normalPrice - couponPrice) / normalPrice) * 100);
@@ -244,6 +271,8 @@ export async function fetchJsonApiPriceInfo(
     saleRate,
     myPrice: null,
     estimatedMyPrice,
+    isRestrictedUsePoint,
+    isLimitedDc,
     couponName,
     couponDiscount,
     isSoldOut: false,

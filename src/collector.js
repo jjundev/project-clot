@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { getExecOptions } from './env.js';
 import { mapConcurrent } from './pool.js';
 import { estimateMemberPrice } from './discovery.js';
-import { fetchAuthenticatedPriceInfo, fetchJsonApiPriceInfo } from './myprice.js';
+import { fetchAuthenticatedPriceInfo, fetchJsonApiPriceInfo, classifyPolicyTier } from './myprice.js';
 import { formatSessionSummary } from './session.js';
 
 const USER_AGENT =
@@ -243,6 +243,7 @@ export async function collectJsonApiPrices({
   likedPriceMap,
   sessionProvider,
   jsonFetchFn = fetchJsonApiPriceInfo,
+  policyTierMap = null,
   delayMs = 300,
   concurrency = 2,
   into = new Map(),
@@ -308,8 +309,9 @@ export async function collectJsonApiPrices({
     if (sessionDead) return;
     const isSoldOut = Boolean(likedItem.isSoldOut || likedItem.status === '품절');
     const attemptCookie = cookie;
+    const policyTier = policyTierMap?.get(goodsNo) ?? null;
     try {
-      into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: attemptCookie, onSetCookie }));
+      into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: attemptCookie, onSetCookie, policyTier }));
     } catch (err) {
       if (err?.name === 'SessionExpiredError') {
         const fresh = await refreshCookieOnce(attemptCookie);
@@ -318,7 +320,7 @@ export async function collectJsonApiPrices({
           return;
         }
         try {
-          into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: fresh, onSetCookie }));
+          into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: fresh, onSetCookie, policyTier }));
         } catch (retryErr) {
           if (retryErr?.name === 'SessionExpiredError') {
             sessionDead = true;
@@ -415,11 +417,17 @@ export async function collectPricesForActiveItems({
   const useJsonApiStage1 = Boolean(likedPriceMap && !forceHttpsAuth);
   if (sessionProvider && vipGoodsNos.length > 0 && (!preferOpenCli || skipOpenCli)) {
     if (useJsonApiStage1) {
+      let policyTierMap = null;
+      if (typeof dbInstance.getHistoricalPostCouponRatios === 'function') {
+        const ratioMap = dbInstance.getHistoricalPostCouponRatios(vipGoodsNos);
+        policyTierMap = new Map(vipGoodsNos.map((g) => [g, classifyPolicyTier(ratioMap.get(g) || [])]));
+      }
       await collectJsonApiPrices({
         goodsNos: vipGoodsNos,
         likedPriceMap,
         sessionProvider,
         jsonFetchFn,
+        policyTierMap,
         delayMs: jsonDelayMs,
         concurrency: jsonConcurrency,
         into: authPriceMap,

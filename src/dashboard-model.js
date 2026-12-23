@@ -80,6 +80,7 @@ export function createDashboardModel() {
  let first=null,moved=false;
  for(const r of L) {
  if((x.src==='4910'||kind==='wide')&&r[5]!==last[5])continue;
+ if((kind==='musinsa'||kind==='archive')&&last[8]&&r[8]&&r[8]!==last[8])continue;
  if(r[3]!=null&&(x.lowMy==null||r[3]<x.lowMy)){x.lowMy=r[3];x.lowDate=r[0];}
  if(r[3]!=null){if(first==null)first=r[3];else if(first!==r[3])moved=true;}
  }

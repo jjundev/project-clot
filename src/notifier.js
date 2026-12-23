@@ -219,7 +219,15 @@ export async function notifySessionWarning({
   return await sendTelegramMessage(lines.join('\n'));
 }
 
-export async function notifySessionLost() {
+export async function notifySessionLost({ cloudOnly = false, fetchFn = fetch } = {}) {
+  if (cloudOnly) {
+    const lines = [
+      '<b>⚠️ [Project-Clot] 클라우드 무신사 세션 만료</b>\n',
+      '• 상태: GitHub Actions 일일 실행 도중 무신사 로그인 세션이 만료되었거나 취소되었습니다.',
+      '• 조치: 브라우저에서 <a href="https://www.musinsa.com">musinsa.com</a> 에 로그인한 뒤 터미널에서 <code>node src/cli.js cloud-renew-cookie</code> 를 실행해주세요.',
+    ];
+    return await sendTelegramMessage(lines.join('\n'), { fetchFn });
+  }
   sendMacNotification('⚠️ 무신사 로그인 필요', 'Chrome에서 무신사 로그인 쿠키를 받지 못했습니다. 다시 로그인해주세요.');
   const lines = [
     '<b>⚠️ [Project-Clot] 무신사 세션 만료</b>\n',
@@ -227,7 +235,7 @@ export async function notifySessionLost() {
     '• 영향: 다시 로그인할 때까지 VIP 실제가 대신 OpenCLI/공개가 폴백으로 수집됩니다.',
     '• 조치: Chrome에서 <a href="https://www.musinsa.com">musinsa.com</a> 에 로그인해주세요.',
   ];
-  return await sendTelegramMessage(lines.join('\n'));
+  return await sendTelegramMessage(lines.join('\n'), { fetchFn });
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

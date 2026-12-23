@@ -3,6 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {createDashboardModel} from '../src/dashboard-model.js';
+import {exportDashboardBase} from '../src/dashboard-base.js';
+import {ClotDatabase} from '../src/db.js';
 import {fixtureRaw,defaultState,row,freshTracking} from './helpers/dashboard-fixture.js';
 const m=createDashboardModel(), items=fixtureRaw().map(x=>m.summarize(x));
 test('union keeps retailer identity and prefers liked over scan in either order',()=>{
@@ -91,4 +93,50 @@ test('freshWindow matches refresh at every boundary',()=>{
  assert.equal(m.freshWindow({...x,tracking:{...x.tracking,status:'STOPPED'}}),null);
  assert.equal(m.freshWindow({...x,tracking:{...x.tracking,samples:[]}}),null);
  assert.equal(m.freshWindow({...x,priceBasis:'회원가'}),null); // sample basis is null
+});
+
+test('watched Musinsa lowMy isolates MUSINSA_ESTIMATED from historical MUSINSA_MY rows',()=>{
+ const now=Date.parse('2026-12-23T10:00:00Z');
+ const db=new ClotDatabase(':memory:');
+ try {
+  db.upsertItem({goods_no:5329359,goods_name:'아디다스',brand_name:'아디다스',url:'u1',source:'like',status:'ACTIVE'});
+  db.recordPriceLog({goods_no:5329359,date:'2026-11-17',normal_price:100000,sale_price:95000,my_price:90000});
+  db.recordPriceLog({goods_no:5329359,date:'2026-12-23',normal_price:100000,sale_price:95000,coupon_price:85500,my_price:null,estimated_my_price:95000});
+
+  db.upsertItem({goods_no:6047897,goods_name:'폴로',brand_name:'폴로',url:'u2',source:'like',status:'ACTIVE'});
+  db.recordPriceLog({goods_no:6047897,date:'2026-11-17',normal_price:100000,sale_price:95000,my_price:90000});
+  db.recordPriceLog({goods_no:6047897,date:'2026-12-22',normal_price:100000,sale_price:95000,coupon_price:85500,my_price:null,estimated_my_price:85000});
+  db.recordPriceLog({goods_no:6047897,date:'2026-12-23',normal_price:100000,sale_price:95000,coupon_price:80000,my_price:null,estimated_my_price:80000});
+
+  db.upsertItem({goods_no:7000001,goods_name:'품절상품',brand_name:'브랜드',url:'u3',source:'like',status:'SOLDOUT'});
+  db.recordPriceLog({goods_no:7000001,date:'2026-11-17',normal_price:100000,sale_price:95000,my_price:75000});
+  db.recordPriceLog({goods_no:7000001,date:'2026-12-23',normal_price:100000,sale_price:95000,my_price:null,estimated_my_price:null,is_sold_out:1});
+
+  const exported=[];
+  exportDashboardBase(db,{sink:{add:x=>exported.push(x)}});
+
+  const raw1=exported.find(x=>x.n===5329359);
+  assert.equal(raw1.L[0][8],'MUSINSA_MY');
+  assert.equal(raw1.L[1][8],'MUSINSA_ESTIMATED');
+  const s1=m.summarize(raw1,{asOfMs:now});
+  // Must NOT pull historical MUSINSA_MY 90,000 into MUSINSA_ESTIMATED lowMy
+  assert.equal(s1.lowMy,95000);
+  assert.equal(s1.lowDate,'2026-12-23');
+  assert.equal(s1.isLow,false);
+  assert.equal(s1.dropAmt,0);
+
+  const raw2=exported.find(x=>x.n===6047897);
+  const s2=m.summarize(raw2,{asOfMs:now});
+  // Compares only within MUSINSA_ESTIMATED rows (85,000 -> 80,000)
+  assert.equal(s2.lowMy,80000);
+  assert.equal(s2.lowDate,'2026-12-23');
+
+  const raw3=exported.find(x=>x.n===7000001);
+  assert.equal(raw3.L[1][8],null);
+  const s3=m.summarize(raw3,{asOfMs:now});
+  // Sold-out latest row with null price/basis preserves historical lowMy
+  assert.equal(s3.lowMy,75000);
+ } finally {
+  db.close();
+ }
 });
