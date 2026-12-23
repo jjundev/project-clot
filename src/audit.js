@@ -185,9 +185,14 @@ export function runAudit({
     };
   }
 
-  // Dimension 3: Auth Rate (OpenCLI my-prices)
+  // Dimension 3: Auth Coverage (OpenCLI/HTTPS my_price OR cloud JSON-API coupon_price/estimated_my_price)
   let authRate = { verdict: 'PASS', details: '' };
-  const authCount = dbReport.myPriceCount;
+  const myPriceCount = dbReport.myPriceCount || 0;
+  const isCloudJsonAuthRun =
+    dbReport.dailyRun?.mode === 'full' &&
+    myPriceCount === 0 &&
+    ((dbReport.couponPriceCount || 0) > 0 || (dbReport.estimatedPriceCount || 0) > 0);
+  const authCount = isCloudJsonAuthRun ? Math.min(distinctLogged, dbReport.jsonPricedCount || 0) : myPriceCount;
   const authRatio = distinctLogged > 0 ? (authCount / distinctLogged) : 0;
   const authPercent = (authRatio * 100).toFixed(1);
 
@@ -201,12 +206,25 @@ export function runAudit({
       verdict: 'WARN',
       details: `0 / ${distinctLogged} authenticated prices (Expected for deferred mode).`,
     };
+  } else if (isCloudJsonAuthRun) {
+    if (authCount < distinctLogged) {
+      authRate = {
+        verdict: 'WARN',
+        details: `${authCount} / ${distinctLogged} (${authPercent}%) items priced via authenticated JSON API (${distinctLogged - authCount} missing).`,
+      };
+      remediations.push(`Re-run cloud daily collection or verify MUSINSA_COOKIE: node src/cli.js cloud-renew-cookie`);
+    } else {
+      authRate = {
+        verdict: 'PASS',
+        details: `${authCount} / ${distinctLogged} (${authPercent}%) items priced via authenticated JSON API (coupon_price / estimated_my_price).`,
+      };
+    }
   } else if (distinctLogged > 0 && authCount === 0) {
     authRate = {
       verdict: 'FAIL',
-      details: `0 / ${distinctLogged} (0%) items have authenticated my_price. OpenCLI session was completely unutilized or expired.`,
+      details: `0 / ${distinctLogged} (0%) items have authenticated my_price or JSON-API coupon_price. Session was unutilized or expired.`,
     };
-    remediations.push(`Check Musinsa login in Chrome: opencli musinsa my-prices 595040`);
+    remediations.push(`Renew cloud session cookie: node src/cli.js cloud-renew-cookie`);
   } else if (authCount < distinctLogged) {
     authRate = {
       verdict: 'WARN',
@@ -322,7 +340,7 @@ export function formatAuditTerminal(audit) {
     '[5-POINT VERDICT DIMENSIONS]',
     `  • 1. Run Status:       ${icon(audit.dimensions.runStatus.verdict)} — ${audit.dimensions.runStatus.details}`,
     `  • 2. Catalog Coverage: ${icon(audit.dimensions.coverage.verdict)} — ${audit.dimensions.coverage.details}`,
-    `  • 3. OpenCLI Auth:     ${icon(audit.dimensions.authRate.verdict)} — ${audit.dimensions.authRate.details}`,
+    `  • 3. Auth Coverage:    ${icon(audit.dimensions.authRate.verdict)} — ${audit.dimensions.authRate.details}`,
     `  • 4. Log Cleanliness:  ${icon(audit.dimensions.logCleanliness.verdict)} — ${audit.dimensions.logCleanliness.details}`,
     `  • 5. Artifact Sync:    ${icon(audit.dimensions.artifactSync.verdict)} — ${audit.dimensions.artifactSync.details}`,
     '',

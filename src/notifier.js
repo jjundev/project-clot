@@ -93,9 +93,17 @@ export async function notifyPriceDropsAndRestocks({ priceDropped = [], restocked
     lines.push('<b>📉 가격 하락 & 최저가 갱신:</b>');
     for (const d of priceDropped.slice(0, 10)) {
       const badge = d.isNewLowest ? '🔥 [역대 최저가!]' : '🔻';
+      const couponTag =
+        d.priceType === 'couponPrice'
+          ? d.priceInfo?.couponName && d.priceInfo.couponName !== '판매가'
+            ? `쿠폰가 (${escapeHtml(d.priceInfo.couponName)})`
+            : '쿠폰가'
+          : d.priceType === 'salePrice'
+            ? '판매가'
+            : '현재가';
       lines.push(
         `${badge} <b>[${d.item.brand_name}] ${d.item.goods_name}</b>\n` +
-          `  • 기존가: ${d.prevPrice.toLocaleString()}원 → <b>현재가: ${d.currentPrice.toLocaleString()}원</b> (-${d.dropAmount.toLocaleString()}원, -${d.dropRate}%)\n` +
+          `  • 기존가: ${d.prevPrice.toLocaleString()}원 → <b>${couponTag}: ${d.currentPrice.toLocaleString()}원</b> (-${d.dropAmount.toLocaleString()}원, -${d.dropRate}%)\n` +
           `  • <a href="${d.item.url}">상품 바로가기</a>`
       );
     }
@@ -105,7 +113,7 @@ export async function notifyPriceDropsAndRestocks({ priceDropped = [], restocked
   if (restocked.length > 0) {
     lines.push('<b>📦 품절 상품 재입고:</b>');
     for (const r of restocked.slice(0, 10)) {
-      const priceStr = (r.priceInfo.myPrice || r.priceInfo.salePrice)?.toLocaleString() || '-';
+      const priceStr = (r.priceInfo.myPrice || r.priceInfo.couponPrice || r.priceInfo.salePrice)?.toLocaleString() || '-';
       lines.push(
         `✨ <b>[${r.item.brand_name}] ${r.item.goods_name}</b>\n` +
           `  • 현재가: ${priceStr}원\n` +
@@ -182,7 +190,21 @@ export function formatHotDealsSummary(discoveryItems = []) {
   return lines.join('\n');
 }
 
-export async function notifySessionWarning({ reason = '브라우저 세션 지연 또는 인증 만료', isFallback = true } = {}) {
+export async function notifySessionWarning({
+  reason = '브라우저 세션 지연 또는 인증 만료',
+  isFallback = true,
+  cloudOnly = false,
+} = {}) {
+  if (cloudOnly) {
+    const lines = [
+      '<b>⚠️ [Project-Clot] 클라우드 무신사 세션 만료</b>\n',
+      `• 사유: ${reason}`,
+      '• 상태: 오늘 일일 수집은 중단되었습니다 (DB 변경 및 커밋 없음).',
+      '• 조치: 브라우저에서 <a href="https://www.musinsa.com">musinsa.com</a> 에 로그인한 뒤 터미널에서 <code>node src/cli.js cloud-renew-cookie</code> 를 실행해주세요.',
+    ];
+    return await sendTelegramMessage(lines.join('\n'));
+  }
+
   sendMacNotification(
     '⚠️ 무신사 로그인 확인 필요',
     '세션 지연으로 비로그인 추정가 모드로 수집되었습니다. Chrome 무신사 로그인을 확인해주세요.'

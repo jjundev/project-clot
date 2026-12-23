@@ -7,7 +7,7 @@ import { fetchLikedGoodsViaHttps } from './likes-https.js';
  * Liked list over authenticated HTTPS. Returns null (caller falls back) on any failure;
  * a SessionExpiredError refreshes the cookie once and restarts from the first page.
  */
-async function fetchRemoteLikesViaHttps({ sessionProvider, httpsFetchFn, httpsDelayMs }) {
+async function fetchRemoteLikesViaHttps({ sessionProvider, httpsFetchFn, httpsDelayMs, allowSmallShortfall = true }) {
   const getCookie = async (opts) => {
     try {
       return await sessionProvider(opts);
@@ -25,7 +25,7 @@ async function fetchRemoteLikesViaHttps({ sessionProvider, httpsFetchFn, httpsDe
   }
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      return await httpsFetchFn(cookie, { delayMs: httpsDelayMs, onSetCookie });
+      return await httpsFetchFn(cookie, { delayMs: httpsDelayMs, onSetCookie, allowSmallShortfall });
     } catch (err) {
       if (err?.name === 'SessionExpiredError' && attempt === 1) {
         cookie = await getCookie({ refresh: true, failedCookie: cookie });
@@ -105,12 +105,13 @@ export async function syncLikedItemsFromMusinsa({
   httpsFetchFn = fetchLikedGoodsViaHttps,
   httpsDelayMs = 700,
   allowOpenCli = true,
+  allowSmallShortfall = true,
 } = {}) {
   let remoteLikes = null;
   let source = null;
   if (sessionProvider) {
     console.log('🔄 Syncing Musinsa liked items via HTTPS...');
-    remoteLikes = await fetchRemoteLikesViaHttps({ sessionProvider, httpsFetchFn, httpsDelayMs });
+    remoteLikes = await fetchRemoteLikesViaHttps({ sessionProvider, httpsFetchFn, httpsDelayMs, allowSmallShortfall });
     if (remoteLikes) source = 'https';
   }
   if (!remoteLikes) {
@@ -121,12 +122,16 @@ export async function syncLikedItemsFromMusinsa({
     remoteLikes = await fetchRemoteLikesViaOpenCli({ limit, execFn, prewarmFn });
     source = 'opencli';
   }
-  console.log(`📦 Retrieved ${remoteLikes.length} liked items from Musinsa (${source}).`);
+  const shortfall = Number(remoteLikes.shortfall) || 0;
+  console.log(`📦 Retrieved ${remoteLikes.length} liked items from Musinsa (${source}${shortfall > 0 ? `, shortfall=${shortfall}` : ''}).`);
 
   const remoteGoodsNoSet = new Set();
+  const likedPriceMap = new Map();
   const summary = {
     source,
     totalRemote: remoteLikes.length,
+    shortfall,
+    likedPriceMap,
     newItems: [],
     reactivatedItems: [],
     promotedItems: [],
@@ -139,6 +144,9 @@ export async function syncLikedItemsFromMusinsa({
     const goodsNo = Number(r.goodsNo);
     if (!goodsNo) continue;
     remoteGoodsNoSet.add(goodsNo);
+    if (source === 'https') {
+      likedPriceMap.set(goodsNo, r);
+    }
 
     const existing = dbInstance.getItem(goodsNo);
     if (!existing) {
@@ -147,11 +155,15 @@ export async function syncLikedItemsFromMusinsa({
         goods_name: r.goodsName,
         brand_name: r.brandName,
         url: r.url || `https://www.musinsa.com/products/${goodsNo}`,
+        image_url: r.thumbnail || '',
         source: 'like',
         status: 'ACTIVE',
       });
       summary.newItems.push({ goodsNo, name: r.goodsName, brand: r.brandName });
     } else {
+      if (r.thumbnail && !existing.image_url && dbInstance.updateItemDetails) {
+        dbInstance.updateItemDetails(goodsNo, r.goodsName || existing.goods_name, r.brandName || existing.brand_name, r.thumbnail);
+      }
       if (existing.source === 'discovery') {
         dbInstance.promoteItemToLike(goodsNo);
         summary.promotedItems.push(existing);
@@ -170,10 +182,14 @@ export async function syncLikedItemsFromMusinsa({
   const currentActiveVipCount = allDbItems.filter((i) => i.source === 'like' && i.status === 'ACTIVE').length;
 
   // Safety guardrail: If DB had substantial active items (>= 10) but remote returned suspiciously few (< 40% of DB count),
-  // skip bulk unliking to protect data integrity against incomplete page loads or scroll interruptions.
+  // or if the HTTPS like list had a small shortfall vs tab total, skip unliking to protect data integrity.
   const isSuspiciouslyLow = currentActiveVipCount >= 10 && remoteGoodsNoSet.size < currentActiveVipCount * 0.4;
 
-  if (isSuspiciouslyLow) {
+  if (shortfall > 0) {
+    console.warn(
+      `🛡️ [Safety Guardrail] HTTPS like list had a small shortfall (${shortfall} item(s) vs tab total). Keeping ${remoteGoodsNoSet.size} items for pricing and skipping UNLIKED deactivation.`
+    );
+  } else if (isSuspiciouslyLow) {
     console.warn(
       `🛡️ [Safety Guardrail] Remote returned only ${remoteGoodsNoSet.size} items while DB has ${currentActiveVipCount} active VIP items. Skipping bulk unliking to prevent accidental deactivation.`
     );

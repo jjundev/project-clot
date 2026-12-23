@@ -95,6 +95,163 @@ async function fetchJson(url, headers, fetchFn) {
   return res.json();
 }
 
+export const COUPON_API_URL = 'https://api.musinsa.com/api2/coupon/coupons/getUsableCouponsByGoodsNo';
+
+/**
+ * Cloud-safe VIP pricing via non-Cloudflare-blocked JSON APIs:
+ * combines the liked-list snapshot (like.musinsa.com) with per-item usable coupons (api.musinsa.com).
+ * Never fetches www.musinsa.com/products/:id or goods-detail.musinsa.com.
+ */
+export async function fetchJsonApiPriceInfo(
+  likedItem,
+  { cookie, fetchFn = fetch, onSetCookie = null, retryDelayMs = 1500 } = {}
+) {
+  const goodsNo = Number(likedItem.goodsNo);
+  const goodsName = likedItem.goodsName || '';
+  const brandName = likedItem.brandName || likedItem.brand || '';
+  const brandSlug = likedItem.brand || '';
+  const imageUrl = likedItem.thumbnail || likedItem.imageUrl || '';
+  const url = likedItem.url || `https://www.musinsa.com/products/${goodsNo}`;
+  const normalPrice = likedItem.normalPrice ?? null;
+  const salePrice = likedItem.salePrice ?? likedItem.price ?? normalPrice;
+  const baseCouponPrice = likedItem.couponPrice ?? likedItem.finalPrice ?? salePrice;
+  const extraDiscountAmount = Number(likedItem.extraDiscountAmount) || 0;
+  const isSoldOut = Boolean(likedItem.isSoldOut || likedItem.status === '품절');
+
+  if (isSoldOut) {
+    return {
+      goodsNo,
+      goodsName,
+      brandName,
+      imageUrl,
+      url,
+      normalPrice,
+      salePrice,
+      couponPrice: baseCouponPrice,
+      saleRate: likedItem.saleRate ?? 0,
+      myPrice: null,
+      estimatedMyPrice: null,
+      couponName: '',
+      couponDiscount: 0,
+      isSoldOut: true,
+      discontinued: false,
+      priceSource: 'https-json',
+    };
+  }
+
+  let couponPrice = baseCouponPrice;
+  let couponDiscount =
+    salePrice && baseCouponPrice != null && baseCouponPrice < salePrice ? salePrice - baseCouponPrice : 0;
+  let couponName = couponDiscount > 0 ? '쿠폰 적용가' : '판매가';
+
+  if (brandSlug && salePrice > 0 && cookie) {
+    const params = new URLSearchParams({
+      goodsNo: String(goodsNo),
+      brand: brandSlug,
+      comId: brandSlug,
+      salePrice: String(salePrice),
+    });
+    const headers = {
+      'User-Agent': USER_AGENT,
+      Referer: 'https://www.musinsa.com/',
+      Origin: 'https://www.musinsa.com',
+      Accept: 'application/json',
+      Cookie: cookie,
+    };
+
+    let res = null;
+    let body = null;
+    let networkErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      networkErr = null;
+      try {
+        res = await fetchFn(`${COUPON_API_URL}?${params}`, { headers });
+      } catch (err) {
+        networkErr = err;
+        if (attempt === 1) {
+          await sleep(retryDelayMs);
+          continue;
+        }
+        break;
+      }
+      const setCookies = res.headers?.getSetCookie?.() ?? [];
+      if (onSetCookie && setCookies.length) onSetCookie(setCookies);
+      try {
+        body = await res.json();
+      } catch {
+        body = null;
+      }
+      const errCode = String(body?.meta?.errorCode || '');
+      if (res.status === 401 || /AUTH|LOGIN|LOGOUT/i.test(errCode)) {
+        throw new SessionExpiredError(`Musinsa coupon API reports logged out (${res.status}${errCode ? ` ${errCode}` : ''})`);
+      }
+      if ((res.status === 429 || res.status >= 500) && attempt === 1) {
+        await sleep(retryDelayMs);
+        continue;
+      }
+      break;
+    }
+
+    if (networkErr) {
+      console.warn(`[JSON Price Notice] ${goodsNo}: coupon API error (${networkErr.message}); falling back to like price`);
+    } else if (!res?.ok || !Array.isArray(body?.data?.list)) {
+      console.warn(`[JSON Price Notice] ${goodsNo}: coupon API fallback (HTTP ${res?.status ?? 'unknown'})`);
+    } else {
+      const coupons = body.data.list;
+      const bestCoupon = coupons.reduce(
+        (best, c) => ((Number(c?.salePrice) || 0) > (Number(best?.salePrice) || 0) ? c : best),
+        null
+      );
+      const apiCouponDiscount = Number(bestCoupon?.salePrice) || 0;
+      const apiCouponPrice = Math.max(0, salePrice - apiCouponDiscount - extraDiscountAmount);
+
+      if (baseCouponPrice == null || apiCouponPrice <= baseCouponPrice) {
+        couponPrice = apiCouponPrice;
+        if (apiCouponDiscount > 0) {
+          couponDiscount = apiCouponDiscount;
+          couponName = bestCoupon?.couponName || '쿠폰 적용가';
+        } else if (couponPrice < salePrice) {
+          couponDiscount = salePrice - couponPrice;
+          couponName = '쿠폰 적용가';
+        } else {
+          couponDiscount = 0;
+          couponName = '판매가';
+        }
+      } else {
+        // like.musinsa.com already reflected a lower display coupon price
+        couponPrice = baseCouponPrice;
+        couponDiscount = Math.max(0, salePrice - baseCouponPrice);
+        couponName = couponDiscount > 0 ? '쿠폰 적용가' : '판매가';
+      }
+    }
+  }
+
+  const estimatedMyPrice = couponPrice ? estimateMemberPrice(couponPrice, false) : null;
+  let saleRate = likedItem.saleRate ?? 0;
+  if (!saleRate && normalPrice && couponPrice && normalPrice > couponPrice) {
+    saleRate = Math.round(((normalPrice - couponPrice) / normalPrice) * 100);
+  }
+
+  return {
+    goodsNo,
+    goodsName,
+    brandName,
+    imageUrl,
+    url,
+    normalPrice,
+    salePrice,
+    couponPrice,
+    saleRate,
+    myPrice: null,
+    estimatedMyPrice,
+    couponName,
+    couponDiscount,
+    isSoldOut: false,
+    discontinued: false,
+    priceSource: 'https-json',
+  };
+}
+
 /**
  * Exact personalized myPrice over HTTPS using the logged-in Musinsa cookie.
  * Throws (never guesses) when any input is missing so the caller can fall back.

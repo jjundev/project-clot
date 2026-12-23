@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { getExecOptions } from './env.js';
 import { mapConcurrent } from './pool.js';
 import { estimateMemberPrice } from './discovery.js';
-import { fetchAuthenticatedPriceInfo } from './myprice.js';
+import { fetchAuthenticatedPriceInfo, fetchJsonApiPriceInfo } from './myprice.js';
 import { formatSessionSummary } from './session.js';
 
 const USER_AGENT =
@@ -232,6 +232,113 @@ export async function collectAuthenticatedPrices({
   return into;
 }
 
+/**
+ * Stage 1 (cloud-safe default): VIP price collection via non-Cloudflare-blocked JSON APIs.
+ * Uses the liked-list snapshot from like.musinsa.com + usable coupons from api.musinsa.com.
+ * Sold-out items short-circuit without calling the coupon API.
+ * On SessionExpiredError the cookie is refreshed once and the item is retried.
+ */
+export async function collectJsonApiPrices({
+  goodsNos,
+  likedPriceMap,
+  sessionProvider,
+  jsonFetchFn = fetchJsonApiPriceInfo,
+  delayMs = 300,
+  concurrency = 2,
+  into = new Map(),
+}) {
+  const getCookie = async (refresh, failedCookie = null) => {
+    try {
+      return await sessionProvider(refresh ? { refresh: true, failedCookie } : { refresh: false });
+    } catch (err) {
+      console.warn(`[HTTPS JSON Notice] Session provider failed: ${err.message}`);
+      return null;
+    }
+  };
+
+  let cookie = await getCookie(false);
+  if (sessionProvider.describe) {
+    console.log(`🔐 [Session] ${cookie ? 'ready' : 'unavailable'} — ${formatSessionSummary(sessionProvider.describe())}`);
+  }
+  if (!cookie) return into;
+
+  const onSetCookie = sessionProvider.absorb
+    ? (headers) => {
+        const absorbed = sessionProvider.absorb(headers);
+        if (absorbed?.cookie) cookie = absorbed.cookie;
+      }
+    : undefined;
+
+  let refreshPromise = null;
+  let refreshedOnce = false;
+  let sessionDead = false;
+
+  const refreshCookieOnce = async (failedCookie) => {
+    if (sessionDead) return null;
+    if (refreshedOnce) {
+      sessionDead = true;
+      return null;
+    }
+    if (!refreshPromise) {
+      refreshPromise = (async () => {
+        refreshedOnce = true;
+        const fresh = await getCookie(true, failedCookie);
+        if (fresh) {
+          cookie = fresh;
+          return fresh;
+        }
+        sessionDead = true;
+        return null;
+      })();
+    }
+    return await refreshPromise;
+  };
+
+  const targets = [];
+  for (const goodsNo of goodsNos) {
+    const likedItem = likedPriceMap?.get(goodsNo);
+    if (!likedItem) {
+      console.warn(`[HTTPS JSON Notice] ${goodsNo}: missing from likedPriceMap; skipping HTML PDP fetch.`);
+      continue;
+    }
+    targets.push({ goodsNo, likedItem });
+  }
+
+  await mapConcurrent(targets, Math.max(1, concurrency), async ({ goodsNo, likedItem }) => {
+    if (sessionDead) return;
+    const isSoldOut = Boolean(likedItem.isSoldOut || likedItem.status === '품절');
+    const attemptCookie = cookie;
+    try {
+      into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: attemptCookie, onSetCookie }));
+    } catch (err) {
+      if (err?.name === 'SessionExpiredError') {
+        const fresh = await refreshCookieOnce(attemptCookie);
+        if (!fresh) {
+          console.warn('[HTTPS JSON Notice] Session expired and could not be refreshed; stopping remaining coupon fetches.');
+          return;
+        }
+        try {
+          into.set(goodsNo, await jsonFetchFn(likedItem, { cookie: fresh, onSetCookie }));
+        } catch (retryErr) {
+          if (retryErr?.name === 'SessionExpiredError') {
+            sessionDead = true;
+            console.warn('[HTTPS JSON Notice] Session still expired after refresh; stopping remaining items.');
+          } else {
+            console.warn(`[HTTPS JSON Notice] ${goodsNo}: ${retryErr.message}`);
+          }
+        }
+      } else {
+        console.warn(`[HTTPS JSON Notice] ${goodsNo}: ${err.message}`);
+      }
+    }
+    if (!isSoldOut && delayMs > 0 && !sessionDead) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  });
+
+  return into;
+}
+
 export async function collectPricesForActiveItems({
   concurrency = 3,
   delayMs = 250,
@@ -251,6 +358,11 @@ export async function collectPricesForActiveItems({
   sessionProvider = null,
   authFetchFn = fetchAuthenticatedPriceInfo,
   authDelayMs = 700,
+  likedPriceMap = null,
+  jsonFetchFn = fetchJsonApiPriceInfo,
+  jsonDelayMs = 300,
+  jsonConcurrency = 2,
+  forceHttpsAuth = false,
   // Deferred runs only: the liked list was synced this run, so an all-HTTPS price run needs no awake upgrade.
   likesSynced = false,
 } = {}) {
@@ -296,13 +408,29 @@ export async function collectPricesForActiveItems({
   let consecutiveOpenCliErrors = 0;
 
   // Stage 1: authenticated HTTPS with the cached Musinsa session (no browser needed).
-  // Skipped when preferOpenCli is enabled and OpenCLI is available (avoids guaranteed Cloudflare 403s on product HTML).
+  // Uses JSON APIs (like.musinsa.com + api.musinsa.com coupons) when likedPriceMap is available,
+  // falling back to legacy HTML product fetch only when --force-https-auth or no likedPriceMap is passed.
   const authPriceMap = new Map();
   let skipOpenCliDueToAuth = false;
+  const useJsonApiStage1 = Boolean(likedPriceMap && !forceHttpsAuth);
   if (sessionProvider && vipGoodsNos.length > 0 && (!preferOpenCli || skipOpenCli)) {
-    await collectAuthenticatedPrices({ goodsNos: vipGoodsNos, sessionProvider, authFetchFn, authDelayMs, into: authPriceMap });
-    results.authPriced = authPriceMap.size;
-    console.log(`🔐 [HTTPS Auth] ${authPriceMap.size}/${vipGoodsNos.length} VIP items priced via authenticated HTTPS.`);
+    if (useJsonApiStage1) {
+      await collectJsonApiPrices({
+        goodsNos: vipGoodsNos,
+        likedPriceMap,
+        sessionProvider,
+        jsonFetchFn,
+        delayMs: jsonDelayMs,
+        concurrency: jsonConcurrency,
+        into: authPriceMap,
+      });
+      results.authPriced = authPriceMap.size;
+      console.log(`🔐 [HTTPS JSON] ${authPriceMap.size}/${vipGoodsNos.length} VIP items priced via JSON API.`);
+    } else {
+      await collectAuthenticatedPrices({ goodsNos: vipGoodsNos, sessionProvider, authFetchFn, authDelayMs, into: authPriceMap });
+      results.authPriced = authPriceMap.size;
+      console.log(`🔐 [HTTPS Auth] ${authPriceMap.size}/${vipGoodsNos.length} VIP items priced via authenticated HTTPS.`);
+    }
   } else if (preferOpenCli && !skipOpenCli && vipGoodsNos.length > 0) {
     if (sessionProvider) {
       let verifiedCookie = null;
@@ -330,11 +458,16 @@ export async function collectPricesForActiveItems({
   }
   // Stage 2 (OpenCLI) and Stage 3 (direct parser) only handle what Stage 1 left behind.
   const remainingVipGoodsNos = vipGoodsNos.filter((g) => !authPriceMap.has(g));
+  const jsonStageCoveredAllLiked =
+    useJsonApiStage1 &&
+    authPriceMap.size > 0 &&
+    vipGoodsNos.every((g) => authPriceMap.has(g) || !likedPriceMap.has(g));
 
   if (skipOpenCli && vipGoodsNos.length > 0) {
-    // 'full' (no awake upgrade) only when this run also synced the liked list and HTTPS priced every VIP item.
-    results.mode = likesSynced && remainingVipGoodsNos.length === 0 ? 'full' : 'deferred';
-    if (remainingVipGoodsNos.length > 0) {
+    // 'full' (no awake upgrade) only when this run also synced the liked list and HTTPS priced every VIP item
+    // (or every liked item present in likedPriceMap when using the JSON API pipeline).
+    results.mode = likesSynced && (remainingVipGoodsNos.length === 0 || jsonStageCoveredAllLiked) ? 'full' : 'deferred';
+    if (remainingVipGoodsNos.length > 0 && !jsonStageCoveredAllLiked) {
       console.warn(
         `⏸ [OpenCLI Deferred] Browser bridge unavailable (Mac asleep/DarkWake). Skipping OpenCLI for ${remainingVipGoodsNos.length} VIP items; using fast direct parser.`
       );
@@ -483,6 +616,13 @@ export async function collectPricesForActiveItems({
           discontinued: false,
         };
       } else {
+        if (useJsonApiStage1 && item.source !== 'discovery') {
+          // Do not hit Cloudflare-blocked www.musinsa.com/products/:id for items absent from likedPriceMap
+          // (e.g., manual watch items or 1-3 item likes shortfall).
+          results.failed++;
+          completedCount++;
+          return;
+        }
         if (directCircuitBroken) {
           results.failed++;
           completedCount++;
@@ -545,7 +685,7 @@ export async function collectPricesForActiveItems({
       const hasNewLowestMyPrice = Boolean(priceInfo.myPrice && (!lowestMyPrice || priceInfo.myPrice < lowestMyPrice));
       const hasNewLowestSalePrice = Boolean(!priceInfo.myPrice && priceInfo.salePrice && (!lowestSalePrice || priceInfo.salePrice < lowestSalePrice));
       const hasNewLowestEstimated = Boolean(
-        item.source === 'discovery' &&
+        (item.source === 'discovery' || priceInfo.myPrice == null) &&
         priceInfo.estimatedMyPrice &&
         (!item.lowest_estimated_price || priceInfo.estimatedMyPrice < item.lowest_estimated_price)
       );
@@ -563,11 +703,35 @@ export async function collectPricesForActiveItems({
         dbInstance.updateLowestEstimatedPrice(item.goods_no, priceInfo.estimatedMyPrice, today);
       }
 
-      // Check for price drop: compare like-for-like
-      const comparisonKey=item.source==='discovery'?'estimated_my_price':priceInfo.myPrice&&baselinePriceLog?.my_price?'my_price':'sale_price';
-      const currentComparison={date:today,created_at:new Date().toISOString(),[comparisonKey]:comparisonKey==='my_price'?priceInfo.myPrice:comparisonKey==='sale_price'?priceInfo.salePrice:priceInfo.estimatedMyPrice};
-      const comparison=trackingFromLogs(baselinePriceLog?[{...baselinePriceLog,created_at:baselinePriceLog[comparisonKey==='my_price'?'my_observed_at':comparisonKey==='sale_price'?'sale_observed_at':'estimated_observed_at']||baselinePriceLog.created_at},currentComparison]:[],{priceOf:r=>r[comparisonKey],basisOf:()=>comparisonKey});
-      if (baselinePriceLog&&priceSignalEligibility(comparison,{price:currentComparison[comparisonKey],basis:comparisonKey}).dropAmt>0) {
+      // Check for price drop: compare like-for-like (my_price -> observed coupon_price -> sale_price)
+      const comparisonKey =
+        item.source === 'discovery'
+          ? 'estimated_my_price'
+          : priceInfo.myPrice && baselinePriceLog?.my_price
+            ? 'my_price'
+            : priceInfo.couponPrice && baselinePriceLog?.coupon_price
+              ? 'coupon_price'
+              : 'sale_price';
+      const currentComparisonValue =
+        comparisonKey === 'my_price'
+          ? priceInfo.myPrice
+          : comparisonKey === 'coupon_price'
+            ? priceInfo.couponPrice
+            : comparisonKey === 'sale_price'
+              ? priceInfo.salePrice
+              : priceInfo.estimatedMyPrice;
+      const baselineObservedAt =
+        comparisonKey === 'my_price'
+          ? baselinePriceLog?.my_observed_at
+          : comparisonKey === 'estimated_my_price'
+            ? baselinePriceLog?.estimated_observed_at
+            : baselinePriceLog?.sale_observed_at;
+      const currentComparison = { date: today, created_at: new Date().toISOString(), [comparisonKey]: currentComparisonValue };
+      const comparison = trackingFromLogs(
+        baselinePriceLog ? [{ ...baselinePriceLog, created_at: baselineObservedAt || baselinePriceLog.created_at }, currentComparison] : [],
+        { priceOf: (r) => r[comparisonKey], basisOf: () => comparisonKey }
+      );
+      if (baselinePriceLog && priceSignalEligibility(comparison, { price: currentComparison[comparisonKey], basis: comparisonKey }).dropAmt > 0) {
         if (item.source === 'discovery') {
           // Like-for-like comparison for estimated prices
           const prevEst = baselinePriceLog.estimated_my_price;
@@ -601,8 +765,24 @@ export async function collectPricesForActiveItems({
               isNewLowest: Boolean(hasNewLowestMyPrice && item.lowest_my_price),
             });
           }
+        } else if (priceInfo.couponPrice && baselinePriceLog.coupon_price) {
+          // Observed coupon price comparison (cloud JSON API primary drop signal)
+          if (priceInfo.couponPrice < baselinePriceLog.coupon_price) {
+            const dropAmount = baselinePriceLog.coupon_price - priceInfo.couponPrice;
+            const dropRate = Math.round((dropAmount / baselinePriceLog.coupon_price) * 100);
+            results.priceDropped.push({
+              item,
+              priceInfo,
+              priceType: 'couponPrice',
+              prevPrice: baselinePriceLog.coupon_price,
+              currentPrice: priceInfo.couponPrice,
+              dropAmount,
+              dropRate,
+              isNewLowest: Boolean(hasNewLowestEstimated && item.lowest_estimated_price),
+            });
+          }
         } else if (priceInfo.salePrice && baselinePriceLog.sale_price) {
-          // At least one snapshot lacks authentic myPrice: compare public salePrice
+          // At least one snapshot lacks couponPrice/myPrice: compare public salePrice
           if (priceInfo.salePrice < baselinePriceLog.sale_price) {
             const dropAmount = baselinePriceLog.sale_price - priceInfo.salePrice;
             const dropRate = Math.round((dropAmount / baselinePriceLog.sale_price) * 100);

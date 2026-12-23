@@ -64,14 +64,31 @@ function checkedNext(next, seen) {
   return next;
 }
 
+const toFiniteNumber = (v) => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
 /**
  * Every liked goods item over authenticated HTTPS (like.musinsa.com), sequentially.
  * Throws instead of returning a partial list: the caller would otherwise mark the
  * missing items UNLIKED. A small surplus over the total is accepted (the total lags).
+ * When allowSmallShortfall is true, a small shortfall (<= LIKES_TOTAL_LAG_TOLERANCE)
+ * returns the received items with a non-enumerable `.shortfall` count so callers can
+ * price received items while skipping automatic UNLIKED deactivation.
  */
 export async function fetchLikedGoodsViaHttps(
   cookie,
-  { fetchFn = fetch, delayMs = 700, retryDelayMs = 2000, pageSize = 30, maxPages = 50, onSetCookie = null } = {}
+  {
+    fetchFn = fetch,
+    delayMs = 700,
+    retryDelayMs = 2000,
+    pageSize = 30,
+    maxPages = 50,
+    onSetCookie = null,
+    allowSmallShortfall = false,
+  } = {}
 ) {
   const headers = {
     'User-Agent': USER_AGENT,
@@ -105,12 +122,28 @@ export async function fetchLikedGoodsViaHttps(
         throw new LikesIncompleteError(`page ${pageNo}: unexpected GOODS item schema`);
       }
       if (!byGoodsNo.has(it.goodsNo)) {
+        const normalPrice = toFiniteNumber(it.normalPrice);
+        const salePrice = toFiniteNumber(it.price ?? it.salePrice);
+        const finalPrice = toFiniteNumber(it.finalPrice);
+        const couponPrice = toFiniteNumber(it.couponPrice ?? it.finalPrice ?? it.price ?? it.salePrice);
+        const saleRate = toFiniteNumber(it.finalDiscount ?? it.saleRate) ?? 0;
+        const extraDiscountAmount = toFiniteNumber(it.extraDiscountAmount) ?? 0;
+        const isSoldOut = Boolean(it.isSoldOut);
         byGoodsNo.set(it.goodsNo, {
           goodsNo: it.goodsNo,
           goodsName: it.goodsName,
           brandName: it.brandName,
+          brand: typeof it.brand === 'string' ? it.brand : '',
+          thumbnail: typeof it.thumbnail === 'string' ? it.thumbnail : '',
           url: `https://www.musinsa.com/products/${it.goodsNo}`,
-          status: it.isSoldOut ? '품절' : '판매중',
+          status: isSoldOut ? '품절' : '판매중',
+          normalPrice,
+          salePrice,
+          couponPrice,
+          finalPrice,
+          saleRate,
+          extraDiscountAmount,
+          isSoldOut,
         });
       }
     }
@@ -124,7 +157,16 @@ export async function fetchLikedGoodsViaHttps(
     throw new LikesIncompleteError(`liked goods total changed during paging (${expected} -> ${after ?? 'missing'})`);
   }
   const received = byGoodsNo.size;
+  const items = [...byGoodsNo.values()];
   if (received < expected) {
+    const shortfall = expected - received;
+    if (allowSmallShortfall && shortfall <= LIKES_TOTAL_LAG_TOLERANCE) {
+      console.warn(
+        `[Sync HTTPS Notice] like list short by ${shortfall} (${received} listed, total ${expected}); keeping items and skipping UNLIKED`
+      );
+      Object.defineProperty(items, 'shortfall', { value: shortfall, enumerable: false });
+      return items;
+    }
     throw new LikesIncompleteError(`received ${received} of ${expected} liked goods`);
   }
   if (received > expected + LIKES_TOTAL_LAG_TOLERANCE) {
@@ -135,5 +177,5 @@ export async function fetchLikedGoodsViaHttps(
   if (received > expected) {
     console.warn(`[Sync HTTPS Notice] like total lags the list (${received} listed, total ${expected}); accepting`);
   }
-  return [...byGoodsNo.values()];
+  return items;
 }

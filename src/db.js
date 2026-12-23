@@ -527,7 +527,10 @@ export class ClotDatabase {
         count(*) as total_logs,
         count(DISTINCT goods_no) as distinct_items,
         count(my_price) as my_price_count,
+        count(coupon_price) as coupon_price_count,
+        count(estimated_my_price) as estimated_price_count,
         count(sale_price) as sale_price_count,
+        sum(case when coupon_price is not null or estimated_my_price is not null or is_sold_out = 1 then 1 else 0 end) as json_priced_count,
         sum(case when is_sold_out = 1 then 1 else 0 end) as sold_out_count
       FROM price_logs
       WHERE date = ?
@@ -536,7 +539,10 @@ export class ClotDatabase {
       total_logs: 0,
       distinct_items: 0,
       my_price_count: 0,
+      coupon_price_count: 0,
+      estimated_price_count: 0,
       sale_price_count: 0,
+      json_priced_count: 0,
       sold_out_count: 0,
     };
 
@@ -544,15 +550,18 @@ export class ClotDatabase {
       SELECT p1.goods_no, i.brand_name, i.goods_name,
              CASE 
                WHEN p1.my_price IS NOT NULL AND p2.my_price IS NOT NULL THEN p1.my_price
+               WHEN p1.coupon_price IS NOT NULL AND p2.coupon_price IS NOT NULL THEN p1.coupon_price
                ELSE p1.sale_price 
              END as current_price,
              CASE 
                WHEN p1.my_price IS NOT NULL AND p2.my_price IS NOT NULL THEN p2.my_price
+               WHEN p1.coupon_price IS NOT NULL AND p2.coupon_price IS NOT NULL THEN p2.coupon_price
                ELSE p2.sale_price 
              END as prev_price,
              (
                CASE 
                  WHEN p1.my_price IS NOT NULL AND p2.my_price IS NOT NULL THEN (p2.my_price - p1.my_price)
+                 WHEN p1.coupon_price IS NOT NULL AND p2.coupon_price IS NOT NULL THEN (p2.coupon_price - p1.coupon_price)
                  ELSE (p2.sale_price - p1.sale_price)
                END
              ) as drop_amount,
@@ -560,6 +569,7 @@ export class ClotDatabase {
                (
                  CASE 
                    WHEN p1.my_price IS NOT NULL AND p2.my_price IS NOT NULL THEN (p2.my_price - p1.my_price) * 100.0 / p2.my_price
+                   WHEN p1.coupon_price IS NOT NULL AND p2.coupon_price IS NOT NULL THEN (p2.coupon_price - p1.coupon_price) * 100.0 / p2.coupon_price
                    ELSE (p2.sale_price - p1.sale_price) * 100.0 / p2.sale_price
                  END
                )
@@ -573,7 +583,9 @@ export class ClotDatabase {
         AND (
           (p1.my_price IS NOT NULL AND p2.my_price IS NOT NULL AND p1.my_price < p2.my_price)
           OR
-          ((p1.my_price IS NULL OR p2.my_price IS NULL) AND p1.sale_price IS NOT NULL AND p2.sale_price IS NOT NULL AND p1.sale_price < p2.sale_price)
+          ((p1.my_price IS NULL OR p2.my_price IS NULL) AND p1.coupon_price IS NOT NULL AND p2.coupon_price IS NOT NULL AND p1.coupon_price < p2.coupon_price)
+          OR
+          ((p1.my_price IS NULL OR p2.my_price IS NULL) AND (p1.coupon_price IS NULL OR p2.coupon_price IS NULL) AND p1.sale_price IS NOT NULL AND p2.sale_price IS NOT NULL AND p1.sale_price < p2.sale_price)
         )
       ORDER BY drop_amount DESC
     `);
@@ -586,6 +598,9 @@ export class ClotDatabase {
       totalLogs: logSummary.total_logs || 0,
       distinctItems: logSummary.distinct_items || 0,
       myPriceCount: logSummary.my_price_count || 0,
+      couponPriceCount: logSummary.coupon_price_count || 0,
+      estimatedPriceCount: logSummary.estimated_price_count || 0,
+      jsonPricedCount: logSummary.json_priced_count || 0,
       salePriceCount: logSummary.sale_price_count || 0,
       soldOutCount: logSummary.sold_out_count || 0,
       priceDrops,

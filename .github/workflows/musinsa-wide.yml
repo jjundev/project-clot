@@ -111,7 +111,7 @@ jobs:
       - name: Fail when the session is gone
         if: always() && steps.session.outputs.status == 'cleared'
         run: |
-          echo '::error::Musinsa session expired or was revoked. Log in on the Mac, then update the MUSINSA_COOKIE secret.'
+          echo '::error::Musinsa session expired or was revoked. Log into musinsa.com in your browser, then run: node src/cli.js cloud-renew-cookie'
           exit 1
 
       # steps.restore.outcome is the real result (conclusion is forced to success by continue-on-error). The scan and

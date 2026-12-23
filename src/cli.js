@@ -59,7 +59,26 @@ export function parseArgs(rawArgs = process.argv.slice(2)) {
   const command = args[0] || 'help';
   const flags = {};
   const positional = [];
-  const BOOLEAN_FLAGS = new Set(['force', 'with-discovery', 'no-open', 'help', 'skip-opencli', 'assume-awake', 'force-https-auth', 'no-pages', 'json', 'skip-4910', 'dry-run', 'allow-fresh', 'init', 'backfill']);
+  const BOOLEAN_FLAGS = new Set([
+    'force',
+    'with-discovery',
+    'no-open',
+    'help',
+    'skip-opencli',
+    'prefer-opencli',
+    'assume-awake',
+    'force-https-auth',
+    'no-pages',
+    'no-dispatch',
+    'no-wide',
+    'json',
+    'skip-4910',
+    'dry-run',
+    'allow-fresh',
+    'init',
+    'backfill',
+    'resume-pricing',
+  ]);
 
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
@@ -986,7 +1005,7 @@ async function handleDailyRun(flags) {
     return;
   }
 
-  const preferOpenCli = !deferred && !flags['force-https-auth'];
+  const preferOpenCli = Boolean(flags['prefer-opencli']) && !deferred && !flags['force-https-auth'];
   const warnSessionOnce = async (payload) => {
     await notifyDailyOnce({
       metaKey: 'lastSessionWarningOn',
@@ -996,30 +1015,56 @@ async function handleDailyRun(flags) {
   };
 
   // One provider for likes sync and prices: a dead cookie is probed/renewed once and absorbed rotations carry over.
-  // Cached cookie works while asleep; only fetch a fresh one when the browser bridge is usable.
-  const sessionProvider = makeSessionProvider({ allowBridge: !deferred, probe: sessionProbeOptions() });
+  // Cached cookie works while asleep/cloud; only open Chrome bridge when --prefer-opencli is explicitly requested.
+  const sessionProvider = makeSessionProvider({ allowBridge: preferOpenCli, probe: sessionProbeOptions() });
+
+  // Cloud / --skip-opencli pre-flight: fail fast before any DB writes or git commits if MUSINSA_COOKIE is dead.
+  if (flags['skip-opencli']) {
+    let preflightCookie = null;
+    try {
+      preflightCookie = await sessionProvider({ refresh: false });
+    } catch (err) {
+      console.warn(`⚠️ [Pre-flight Session] Session check failed: ${err.message}`);
+    }
+    if (!preflightCookie) {
+      console.error('❌ [Daily Aborted] Musinsa cloud session is missing or expired. No DB write or git commit performed.');
+      await notifyDailyOnce({
+        metaKey: 'lastDailyFailureWarnedOn',
+        today,
+        send: () =>
+          notifySessionWarning({
+            reason: '클라우드 무신사 세션(MUSINSA_COOKIE)이 만료되었거나 해지되었습니다.',
+            cloudOnly: true,
+          }),
+      });
+      process.exitCode = 1;
+      return;
+    }
+  }
 
   console.log(`\n========================================`);
-  console.log(`🚀 [Project-Clot] Daily Run: ${today}${deferred ? ' (deferred mode)' : decision.upgrade ? ' (upgrade run)' : ''}`);
+  console.log(`🚀 [Project-Clot] Daily Run: ${today}${deferred ? ' (cloud/https mode)' : decision.upgrade ? ' (upgrade run)' : ''}`);
   console.log(`========================================`);
   console.log(`🔋 Power state: ${formatPowerState(power)} — ${power.reason}`);
   if (deferred) {
     console.log(
-      `⏸ [Deferred Mode] Browser bridge unavailable. Skipping OpenCLI; likes sync and VIP prices use the cached HTTPS session only.\n   Upgrades on the next awake check unless HTTPS covered both.`
+      `☁️ [HTTPS JSON Mode] Running without Chrome/OpenCLI; likes sync and VIP prices use authenticated JSON APIs.`
     );
   } else if (decision.upgrade) {
-    console.log(`🔁 [Upgrade Run] Morning run was deferred; re-collecting with the authenticated Chrome session.`);
+    console.log(`🔁 [Upgrade Run] Morning run was deferred; re-collecting with authenticated session.`);
   }
 
-  // 1. Sync liked items: HTTPS first; OpenCLI fallback only when the browser bridge is usable
+  // 1. Sync liked items: HTTPS JSON API first; OpenCLI fallback only when --prefer-opencli is explicitly requested
   let likesSynced = false;
+  let likedPriceMap = null;
   try {
     const syncRes = await syncLikedItemsFromMusinsa({
       sessionProvider,
-      allowOpenCli: !deferred,
-      prewarmFn: deferred ? null : prewarmMusinsaSession,
+      allowOpenCli: preferOpenCli,
+      prewarmFn: preferOpenCli ? prewarmMusinsaSession : null,
     });
     likesSynced = true;
+    likedPriceMap = syncRes.likedPriceMap?.size > 0 ? syncRes.likedPriceMap : null;
     const promotedCount = syncRes.promotedItems?.length || 0;
     console.log(
       `📊 Sync Summary (${syncRes.source}): +${syncRes.newItems.length} new, ${syncRes.reactivatedItems.length} reactivated, ${promotedCount} promoted, ${syncRes.unlikedItems.length} unliked, ${syncRes.unchangedCount} unchanged.`
@@ -1027,7 +1072,7 @@ async function handleDailyRun(flags) {
   } catch (err) {
     console.warn(`⚠️ Warning: Liked items sync failed, proceeding with existing items. (${err.message})`);
     if (err.message.includes('로그인이 필요합니다') || err.message.includes('AUTH_REQUIRED')) {
-      await warnSessionOnce({ reason: '무신사 좋아요 목록 동기화 인증 실패 (로그인 만료)' });
+      await warnSessionOnce({ reason: '무신사 좋아요 목록 동기화 인증 실패 (로그인 만료)', cloudOnly: Boolean(flags['skip-opencli']) });
     }
   }
 
@@ -1037,17 +1082,19 @@ async function handleDailyRun(flags) {
   const results = await collectPricesForActiveItems({
     source: 'like',
     concurrency,
-    prewarmFn: deferred ? null : prewarmMusinsaSession,
-    skipOpenCli: deferred,
+    prewarmFn: preferOpenCli ? prewarmMusinsaSession : null,
+    skipOpenCli: deferred || !preferOpenCli,
     preferOpenCli,
     sessionProvider,
+    likedPriceMap,
+    forceHttpsAuth: Boolean(flags['force-https-auth']),
     likesSynced,
-    enableSelfHealing: !deferred,
+    enableSelfHealing: preferOpenCli,
     onSessionWarning: warnSessionOnce,
     onProgress: ({ current, total, item, priceInfo }) => {
       const displayPrice = priceInfo.isSoldOut
         ? '품절'
-        : `${(priceInfo.myPrice || priceInfo.salePrice || 0).toLocaleString()}원`;
+        : `${(priceInfo.myPrice || priceInfo.couponPrice || priceInfo.salePrice || 0).toLocaleString()}원`;
       process.stdout.write(
         `\r  [${current}/${total}] ${(item.brand_name || '-').slice(0, 15)} - ${displayPrice}`.padEnd(65)
       );
@@ -1066,7 +1113,7 @@ async function handleDailyRun(flags) {
         sendTelegramMessage(
           `<b>❌ [Project-Clot] 무신사 일일 수집 중단 (${today})</b>\n` +
             `• 결과: 0/${results.total}건 수집 (${results.abortReason})\n` +
-            `• 조치: Chrome에서 <a href="https://www.musinsa.com">musinsa.com</a> 로그인 상태 및 OpenCLI 연결을 확인해주세요. 다음 30분 catch-up 틱에서 자동 재시도합니다.`
+            `• 조치: 브라우저에서 <a href="https://www.musinsa.com">musinsa.com</a> 로그인 후 <code>node src/cli.js cloud-renew-cookie</code> 를 실행해주세요.`
         ),
     });
     process.exitCode = 1;
@@ -1074,7 +1121,13 @@ async function handleDailyRun(flags) {
   }
 
   console.log(`✅ Collection complete in ${(results.durationMs / 1000).toFixed(1)}s.`);
-  console.log(`  • Mode: ${results.mode}${results.mode !== 'full' ? ' (public/estimated prices)' : ' (authenticated my-prices)'} — HTTPS auth: ${results.authPriced}`);
+  const modeNote =
+    results.mode !== 'full'
+      ? ' (public/estimated prices)'
+      : likedPriceMap && !flags['force-https-auth'] && !preferOpenCli
+        ? ' (authenticated JSON API)'
+        : ' (authenticated my-prices)';
+  console.log(`  • Mode: ${results.mode}${modeNote} — HTTPS auth: ${results.authPriced}`);
   console.log(`  • Success: ${results.success} / Failed: ${results.failed}`);
   console.log(`  • Price Drops: ${results.priceDropped.length}`);
   console.log(`  • Restocks: ${results.restocked.length}`);
@@ -1118,6 +1171,79 @@ async function handleDailyRun(flags) {
   console.log(`🎉 Daily run finished successfully for ${today}!\n`);
 }
 
+
+/**
+ * One-command cloud recovery when MUSINSA_COOKIE expires:
+ *   1. Reads/verifies a fresh local Musinsa cookie (cached ~/.clot/musinsa-session.json, or Chrome bridge fallback)
+ *   2. Updates the GitHub Actions MUSINSA_COOKIE secret via stdin (never prints the cookie)
+ *   3. Dispatches daily.yml (mode=daily, force=true) and musinsa-wide.yml (mode=resume-pricing) unless --no-dispatch
+ */
+export async function handleCloudRenewCookie(
+  flags = {},
+  {
+    sessionProvider = makeSessionProvider({ allowBridge: true }),
+    execFileFn = execFileSync,
+    rootDir = ROOT_DIR,
+    log = console.log,
+    errorLog = console.error,
+  } = {}
+) {
+  log('🔐 Verifying local Musinsa session...');
+  let cookie = null;
+  try {
+    cookie = await sessionProvider({ refresh: false });
+  } catch (err) {
+    errorLog(`❌ Failed to obtain Musinsa session: ${err.message}`);
+    return { ok: false, secretUpdated: false, dispatched: [], error: err.message };
+  }
+  if (!cookie) {
+    const msg = 'No valid Musinsa session found. Log into https://www.musinsa.com in Chrome and retry.';
+    errorLog(`❌ ${msg}`);
+    return { ok: false, secretUpdated: false, dispatched: [], error: msg };
+  }
+
+  try {
+    execFileFn('gh', ['secret', 'set', 'MUSINSA_COOKIE'], {
+      cwd: rootDir,
+      input: cookie,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      encoding: 'utf-8',
+    });
+    log('✅ Updated GitHub Actions secret: MUSINSA_COOKIE');
+  } catch (err) {
+    const msg = err?.stderr?.toString?.().trim() || err?.message || String(err);
+    errorLog(`❌ Failed to set MUSINSA_COOKIE secret via gh CLI: ${msg}`);
+    return { ok: false, secretUpdated: false, dispatched: [], error: msg };
+  }
+
+  const dispatched = [];
+  if (!flags['no-dispatch']) {
+    const wideMode = typeof flags['wide-mode'] === 'string' && ['scan', 'resume-pricing'].includes(flags['wide-mode'])
+      ? flags['wide-mode']
+      : 'scan';
+    const workflows = [
+      { name: 'daily.yml', args: ['workflow', 'run', 'daily.yml', '--ref', 'main', '-f', 'mode=daily', '-f', 'force=true'] },
+    ];
+    if (!flags['no-wide']) {
+      workflows.push({ name: 'musinsa-wide.yml', args: ['workflow', 'run', 'musinsa-wide.yml', '--ref', 'main', '-f', `mode=${wideMode}`] });
+    }
+    for (const wf of workflows) {
+      try {
+        execFileFn('gh', wf.args, { cwd: rootDir, stdio: 'pipe', encoding: 'utf-8' });
+        dispatched.push(wf.name);
+        log(`🚀 Dispatched ${wf.name}`);
+      } catch (err) {
+        const msg = err?.stderr?.toString?.().trim() || err?.message || String(err);
+        errorLog(`⚠️ Failed to dispatch ${wf.name}: ${msg}`);
+        return { ok: false, secretUpdated: true, dispatched, error: `${wf.name}: ${msg}` };
+      }
+    }
+  } else {
+    log('⏭ Skipped workflow dispatch (--no-dispatch).');
+  }
+
+  return { ok: true, secretUpdated: true, dispatched };
+}
 
 export async function handleWatch(
   positional,
@@ -1598,6 +1724,11 @@ async function main() {
       exportDataForGit();
       console.log('✅ Exported data to data/latest_prices.json');
       break;
+    case 'cloud-renew-cookie': {
+      const res = await handleCloudRenewCookie(flags);
+      if (!res.ok) process.exitCode = 1;
+      break;
+    }
     case 'daemon-install':
       handleInstallDaemon();
       break;
@@ -1679,9 +1810,10 @@ Usage:
   node src/cli.js <command> [options]
 
 Commands:
-  daily [--force] [--concurrency=1-5] [--with-discovery] [--skip-opencli] [--assume-awake] [--force-https-auth]
-                         Run daily sync & price tracking (default concurrency: 3).
-                         Skips cleanly while the Mac is asleep / lid closed and waits for catch-up.
+  daily [--force] [--concurrency=1-5] [--with-discovery] [--skip-opencli] [--prefer-opencli] [--assume-awake] [--force-https-auth]
+                         Run daily sync & price tracking via JSON API (OpenCLI opt-in via --prefer-opencli).
+  cloud-renew-cookie [--no-dispatch] [--no-wide] [--wide-mode=scan|resume-pricing]
+                         Push a verified local Musinsa cookie to GitHub secret MUSINSA_COOKIE and dispatch daily + musinsa-wide
   daily-4910 [--force] [--no-pages]
                          Run local 4910 pipeline (4910-db pull -> track-4910 -> 4910-db push -> pages.yml) with daily lock
   skip [date]            Skip today's (or specified date's) price collection and stop running tasks
