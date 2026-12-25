@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-24T06:37:51.917Z",
+  "updated_at": "2026-12-25T06:51:29.438Z",
   "total_items": 1056,
-  "active_items": 618,
-  "soldout_items": 20,
-  "unliked_items": 11,
+  "active_items": 614,
+  "soldout_items": 19,
+  "unliked_items": 16,
   "dropped_items": 407,
   "items": [
     {
@@ -17,7 +17,7 @@
       "lowest_price": 41600,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:50.373Z"
+      "last_checked": "2026-12-25T06:51:27.938Z"
     },
     {
       "goods_no": 7266312,
@@ -26,11 +26,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7266312",
-      "current_price": 150290,
-      "lowest_price": 148040,
+      "current_price": 116900,
+      "lowest_price": 116900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:50.372Z"
+      "last_checked": "2026-12-25T06:51:27.689Z"
     },
     {
       "goods_no": 7266249,
@@ -39,24 +39,24 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7266249",
-      "current_price": 140440,
-      "lowest_price": 140440,
+      "current_price": 54880,
+      "lowest_price": 54880,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:50.370Z"
+      "last_checked": "2026-12-25T06:51:27.687Z"
     },
     {
       "goods_no": 7251749,
       "goods_name": "[VIP] Module Flap Tote Bag / Black",
       "brand_name": "에스에스알엘",
       "source": "like",
-      "status": "SOLDOUT",
+      "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7251749",
-      "current_price": 128000,
-      "lowest_price": 128000,
-      "lowest_price_date": "2026-12-23",
-      "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:50.120Z"
+      "current_price": 99670,
+      "lowest_price": 99670,
+      "lowest_price_date": "2026-12-25",
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:51:27.685Z"
     },
     {
       "goods_no": 7241257,
@@ -69,7 +69,7 @@
       "lowest_price": 22560,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:50.119Z"
+      "last_checked": "2026-12-25T06:51:27.436Z"
     },
     {
       "goods_no": 7239061,
@@ -82,7 +82,7 @@
       "lowest_price": 88560,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:50.116Z"
+      "last_checked": "2026-12-25T06:51:27.434Z"
     },
     {
       "goods_no": 7225475,
@@ -91,11 +91,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7225475",
-      "current_price": 109060,
-      "lowest_price": 109060,
+      "current_price": 98390,
+      "lowest_price": 98390,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.868Z"
+      "last_checked": "2026-12-25T06:51:27.432Z"
     },
     {
       "goods_no": 7165744,
@@ -104,11 +104,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7165744",
-      "current_price": 24650,
+      "current_price": 23250,
       "lowest_price": 23250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.866Z"
+      "last_checked": "2026-12-25T06:51:27.184Z"
     },
     {
       "goods_no": 7125482,
@@ -121,7 +121,7 @@
       "lowest_price": 46840,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.853Z"
+      "last_checked": "2026-12-25T06:51:27.182Z"
     },
     {
       "goods_no": 7102173,
@@ -134,7 +134,7 @@
       "lowest_price": 37430,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.606Z"
+      "last_checked": "2026-12-25T06:51:27.180Z"
     },
     {
       "goods_no": 7074174,
@@ -147,7 +147,7 @@
       "lowest_price": 32210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.603Z"
+      "last_checked": "2026-12-25T06:51:26.933Z"
     },
     {
       "goods_no": 7061981,
@@ -160,7 +160,7 @@
       "lowest_price": 30662,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.589Z"
+      "last_checked": "2026-12-25T06:51:26.930Z"
     },
     {
       "goods_no": 7059555,
@@ -173,7 +173,7 @@
       "lowest_price": 41780,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.340Z"
+      "last_checked": "2026-12-25T06:51:26.928Z"
     },
     {
       "goods_no": 7008812,
@@ -186,7 +186,7 @@
       "lowest_price": 37600,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.338Z"
+      "last_checked": "2026-12-25T06:51:26.682Z"
     },
     {
       "goods_no": 7008018,
@@ -195,11 +195,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7008018",
-      "current_price": 67600,
-      "lowest_price": 66580,
+      "current_price": 52580,
+      "lowest_price": 52580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.337Z"
+      "last_checked": "2026-12-25T06:51:26.677Z"
     },
     {
       "goods_no": 7008015,
@@ -208,11 +208,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7008015",
-      "current_price": 67600,
-      "lowest_price": 66580,
+      "current_price": 52580,
+      "lowest_price": 52580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.088Z"
+      "last_checked": "2026-12-25T06:51:26.675Z"
     },
     {
       "goods_no": 7007740,
@@ -221,11 +221,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/7007740",
-      "current_price": 67600,
-      "lowest_price": 66580,
+      "current_price": 52580,
+      "lowest_price": 52580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.087Z"
+      "last_checked": "2026-12-25T06:51:26.430Z"
     },
     {
       "goods_no": 6999902,
@@ -234,11 +234,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6999902",
-      "current_price": 33030,
+      "current_price": 35490,
       "lowest_price": 33030,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:49.085Z"
+      "last_checked": "2026-12-25T06:51:26.425Z"
     },
     {
       "goods_no": 6982363,
@@ -247,11 +247,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6982363",
-      "current_price": 44100,
-      "lowest_price": 43440,
+      "current_price": 42690,
+      "lowest_price": 42690,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.836Z"
+      "last_checked": "2026-12-25T06:51:26.422Z"
     },
     {
       "goods_no": 6976462,
@@ -264,20 +264,7 @@
       "lowest_price": 45810,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.835Z"
-    },
-    {
-      "goods_no": 6976459,
-      "goods_name": "[VIP] [6.5CM UP] 논슬립 러기드 스웨이드 뮬_브라운",
-      "brand_name": "트릴리온",
-      "source": "like",
-      "status": "ACTIVE",
-      "url": "https://www.musinsa.com/products/6976459",
-      "current_price": 52130,
-      "lowest_price": 51350,
-      "lowest_price_date": null,
-      "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.822Z"
+      "last_checked": "2026-12-25T06:51:26.179Z"
     },
     {
       "goods_no": 6969629,
@@ -286,11 +273,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6969629",
-      "current_price": 27900,
+      "current_price": 31630,
       "lowest_price": 27900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.572Z"
+      "last_checked": "2026-12-25T06:51:26.172Z"
     },
     {
       "goods_no": 6968252,
@@ -303,7 +290,7 @@
       "lowest_price": 27490,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.571Z"
+      "last_checked": "2026-12-25T06:51:26.171Z"
     },
     {
       "goods_no": 6961131,
@@ -316,7 +303,7 @@
       "lowest_price": 76740,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.570Z"
+      "last_checked": "2026-12-25T06:51:25.927Z"
     },
     {
       "goods_no": 6948316,
@@ -325,11 +312,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6948316",
-      "current_price": 24090,
+      "current_price": 18600,
       "lowest_price": 18033,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.320Z"
+      "last_checked": "2026-12-25T06:51:25.920Z"
     },
     {
       "goods_no": 6886755,
@@ -342,7 +329,7 @@
       "lowest_price": 154610,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.319Z"
+      "last_checked": "2026-12-25T06:51:25.918Z"
     },
     {
       "goods_no": 6736331,
@@ -355,7 +342,7 @@
       "lowest_price": 85390,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:48.317Z"
+      "last_checked": "2026-12-25T06:51:25.675Z"
     },
     {
       "goods_no": 6710467,
@@ -368,7 +355,7 @@
       "lowest_price": 36920,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.068Z"
+      "last_checked": "2026-12-25T06:51:25.668Z"
     },
     {
       "goods_no": 6710465,
@@ -381,7 +368,7 @@
       "lowest_price": 39090,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.067Z"
+      "last_checked": "2026-12-25T06:51:25.666Z"
     },
     {
       "goods_no": 6708161,
@@ -394,7 +381,7 @@
       "lowest_price": 30470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:48.055Z"
+      "last_checked": "2026-12-25T06:51:25.422Z"
     },
     {
       "goods_no": 6536568,
@@ -403,11 +390,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6536568",
-      "current_price": 32180,
-      "lowest_price": 31710,
+      "current_price": 28160,
+      "lowest_price": 28160,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.813Z"
+      "last_checked": "2026-12-25T06:51:25.416Z"
     },
     {
       "goods_no": 6461629,
@@ -416,11 +403,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6461629",
-      "current_price": 17860,
+      "current_price": 28130,
       "lowest_price": 17860,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.811Z"
+      "last_checked": "2026-12-25T06:51:25.414Z"
     },
     {
       "goods_no": 6445179,
@@ -429,11 +416,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6445179",
-      "current_price": 35850,
-      "lowest_price": 35320,
+      "current_price": 34020,
+      "lowest_price": 34020,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.803Z"
+      "last_checked": "2026-12-25T06:51:25.170Z"
     },
     {
       "goods_no": 6425818,
@@ -442,11 +429,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6425818",
-      "current_price": 19990,
+      "current_price": 23990,
       "lowest_price": 19990,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.562Z"
+      "last_checked": "2026-12-25T06:51:25.163Z"
     },
     {
       "goods_no": 6391691,
@@ -459,7 +446,7 @@
       "lowest_price": 32160,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.556Z"
+      "last_checked": "2026-12-25T06:51:25.161Z"
     },
     {
       "goods_no": 6263413,
@@ -472,7 +459,7 @@
       "lowest_price": 50670,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.550Z"
+      "last_checked": "2026-12-25T06:51:24.919Z"
     },
     {
       "goods_no": 6257984,
@@ -485,7 +472,7 @@
       "lowest_price": 189000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:47.306Z"
+      "last_checked": "2026-12-25T06:51:24.911Z"
     },
     {
       "goods_no": 6239250,
@@ -498,7 +485,7 @@
       "lowest_price": 20780,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.300Z"
+      "last_checked": "2026-12-25T06:51:24.909Z"
     },
     {
       "goods_no": 6237142,
@@ -511,7 +498,7 @@
       "lowest_price": 27470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.281Z"
+      "last_checked": "2026-12-25T06:51:24.668Z"
     },
     {
       "goods_no": 6197079,
@@ -520,11 +507,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6197079",
-      "current_price": 29610,
-      "lowest_price": 29170,
+      "current_price": 26430,
+      "lowest_price": 26430,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.044Z"
+      "last_checked": "2026-12-25T06:51:24.659Z"
     },
     {
       "goods_no": 6187200,
@@ -537,7 +524,7 @@
       "lowest_price": 45710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.042Z"
+      "last_checked": "2026-12-25T06:51:24.657Z"
     },
     {
       "goods_no": 6154424,
@@ -550,7 +537,7 @@
       "lowest_price": 29510,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:47.029Z"
+      "last_checked": "2026-12-25T06:51:24.416Z"
     },
     {
       "goods_no": 6103298,
@@ -563,7 +550,7 @@
       "lowest_price": 34740,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.791Z"
+      "last_checked": "2026-12-25T06:51:24.407Z"
     },
     {
       "goods_no": 6084885,
@@ -572,24 +559,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6084885",
-      "current_price": 12100,
+      "current_price": 13560,
       "lowest_price": 12100,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.789Z"
-    },
-    {
-      "goods_no": 6078643,
-      "goods_name": "[VIP] [이도현 PICK] 커브드 데님 팬츠 (8 colors)",
-      "brand_name": "무신사 스탠다드",
-      "source": "like",
-      "status": "ACTIVE",
-      "url": "https://www.musinsa.com/products/6078643",
-      "current_price": 36200,
-      "lowest_price": 36200,
-      "lowest_price_date": null,
-      "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.777Z"
+      "last_checked": "2026-12-25T06:51:24.405Z"
     },
     {
       "goods_no": 6063096,
@@ -602,7 +576,7 @@
       "lowest_price": 31710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.541Z"
+      "last_checked": "2026-12-25T06:51:24.165Z"
     },
     {
       "goods_no": 6062891,
@@ -615,7 +589,7 @@
       "lowest_price": 50580,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.538Z"
+      "last_checked": "2026-12-25T06:51:24.155Z"
     },
     {
       "goods_no": 6047897,
@@ -628,7 +602,7 @@
       "lowest_price": 425120,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.524Z"
+      "last_checked": "2026-12-25T06:51:24.153Z"
     },
     {
       "goods_no": 6040017,
@@ -637,11 +611,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6040017",
-      "current_price": 83350,
+      "current_price": 131590,
       "lowest_price": 83350,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.289Z"
+      "last_checked": "2026-12-25T06:51:23.914Z"
     },
     {
       "goods_no": 6027250,
@@ -650,11 +624,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/6027250",
-      "current_price": 40660,
-      "lowest_price": 40050,
+      "current_price": 36140,
+      "lowest_price": 36140,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.287Z"
+      "last_checked": "2026-12-25T06:51:23.902Z"
     },
     {
       "goods_no": 5999621,
@@ -667,7 +641,7 @@
       "lowest_price": 56070,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.272Z"
+      "last_checked": "2026-12-25T06:51:23.900Z"
     },
     {
       "goods_no": 5993364,
@@ -680,7 +654,7 @@
       "lowest_price": 94990,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.036Z"
+      "last_checked": "2026-12-25T06:51:23.662Z"
     },
     {
       "goods_no": 5993286,
@@ -693,7 +667,7 @@
       "lowest_price": 41080,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:46.022Z"
+      "last_checked": "2026-12-25T06:51:23.651Z"
     },
     {
       "goods_no": 5992266,
@@ -706,20 +680,7 @@
       "lowest_price": 80400,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:45.719Z"
-    },
-    {
-      "goods_no": 5947867,
-      "goods_name": "[VIP] 카우 위빙 레더 벨트 [BLACK]",
-      "brand_name": "드로우핏",
-      "source": "like",
-      "status": "ACTIVE",
-      "url": "https://www.musinsa.com/products/5947867",
-      "current_price": 29890,
-      "lowest_price": 29440,
-      "lowest_price_date": null,
-      "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.473Z"
+      "last_checked": "2026-12-25T06:51:23.649Z"
     },
     {
       "goods_no": 5932663,
@@ -732,7 +693,7 @@
       "lowest_price": 25250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.471Z"
+      "last_checked": "2026-12-25T06:51:23.408Z"
     },
     {
       "goods_no": 5909598,
@@ -745,7 +706,7 @@
       "lowest_price": 49390,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.467Z"
+      "last_checked": "2026-12-25T06:51:23.398Z"
     },
     {
       "goods_no": 5908832,
@@ -754,11 +715,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5908832",
-      "current_price": 64260,
+      "current_price": 68550,
       "lowest_price": 64260,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.221Z"
+      "last_checked": "2026-12-25T06:51:23.396Z"
     },
     {
       "goods_no": 5903154,
@@ -767,11 +728,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5903154",
-      "current_price": 89150,
-      "lowest_price": 89150,
+      "current_price": 63670,
+      "lowest_price": 63670,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.217Z"
+      "last_checked": "2026-12-25T06:51:23.149Z"
     },
     {
       "goods_no": 5898838,
@@ -780,11 +741,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5898838",
-      "current_price": 33760,
+      "current_price": 37110,
       "lowest_price": 33760,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:45.215Z"
+      "last_checked": "2026-12-25T06:51:23.145Z"
     },
     {
       "goods_no": 5898780,
@@ -797,7 +758,7 @@
       "lowest_price": 30480,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.965Z"
+      "last_checked": "2026-12-25T06:51:23.144Z"
     },
     {
       "goods_no": 5885530,
@@ -810,7 +771,7 @@
       "lowest_price": 104880,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.963Z"
+      "last_checked": "2026-12-25T06:51:22.897Z"
     },
     {
       "goods_no": 5884422,
@@ -823,7 +784,7 @@
       "lowest_price": 68940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.946Z"
+      "last_checked": "2026-12-25T06:51:22.894Z"
     },
     {
       "goods_no": 5870347,
@@ -836,7 +797,7 @@
       "lowest_price": 41150,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.698Z"
+      "last_checked": "2026-12-25T06:51:22.892Z"
     },
     {
       "goods_no": 5866558,
@@ -845,24 +806,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5866558",
-      "current_price": 34900,
+      "current_price": 37500,
       "lowest_price": 34900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.696Z"
-    },
-    {
-      "goods_no": 5600537,
-      "goods_name": "[VIP] 마운틴 윈터 부츠 R25U101 (블랙 스웨이드)",
-      "brand_name": "로맨틱무브",
-      "source": "like",
-      "status": "ACTIVE",
-      "url": "https://www.musinsa.com/products/5600537",
-      "current_price": 85960,
-      "lowest_price": 85960,
-      "lowest_price_date": "2026-12-23",
-      "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.694Z"
+      "last_checked": "2026-12-25T06:51:22.645Z"
     },
     {
       "goods_no": 5594627,
@@ -875,7 +823,7 @@
       "lowest_price": 139240,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.445Z"
+      "last_checked": "2026-12-25T06:51:22.641Z"
     },
     {
       "goods_no": 5589130,
@@ -888,7 +836,7 @@
       "lowest_price": 111750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:44.444Z"
+      "last_checked": "2026-12-25T06:51:22.639Z"
     },
     {
       "goods_no": 5561294,
@@ -901,7 +849,7 @@
       "lowest_price": 32000,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.442Z"
+      "last_checked": "2026-12-25T06:51:22.391Z"
     },
     {
       "goods_no": 5519312,
@@ -910,11 +858,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5519312",
-      "current_price": 85340,
-      "lowest_price": 85340,
-      "lowest_price_date": "2026-12-23",
+      "current_price": 64860,
+      "lowest_price": 64860,
+      "lowest_price_date": "2026-12-25",
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.193Z"
+      "last_checked": "2026-12-25T06:51:22.388Z"
     },
     {
       "goods_no": 5425197,
@@ -927,7 +875,7 @@
       "lowest_price": 75060,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.192Z"
+      "last_checked": "2026-12-25T06:51:22.386Z"
     },
     {
       "goods_no": 5386037,
@@ -940,7 +888,7 @@
       "lowest_price": 98870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:44.190Z"
+      "last_checked": "2026-12-25T06:51:22.137Z"
     },
     {
       "goods_no": 5386036,
@@ -953,7 +901,7 @@
       "lowest_price": 98870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.941Z"
+      "last_checked": "2026-12-25T06:51:22.135Z"
     },
     {
       "goods_no": 5384981,
@@ -966,7 +914,7 @@
       "lowest_price": 29750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:43.940Z"
+      "last_checked": "2026-12-25T06:51:22.133Z"
     },
     {
       "goods_no": 5336355,
@@ -979,7 +927,7 @@
       "lowest_price": 34470,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.926Z"
+      "last_checked": "2026-12-25T06:51:21.885Z"
     },
     {
       "goods_no": 5329359,
@@ -992,7 +940,7 @@
       "lowest_price": 78330,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.678Z"
+      "last_checked": "2026-12-25T06:51:21.883Z"
     },
     {
       "goods_no": 5319541,
@@ -1001,11 +949,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5319541",
-      "current_price": 52200,
+      "current_price": 52190,
       "lowest_price": 47830,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.675Z"
+      "last_checked": "2026-12-25T06:51:21.728Z"
     },
     {
       "goods_no": 5317182,
@@ -1018,7 +966,7 @@
       "lowest_price": 61930,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.673Z"
+      "last_checked": "2026-12-25T06:51:21.479Z"
     },
     {
       "goods_no": 5304466,
@@ -1031,7 +979,7 @@
       "lowest_price": 43250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.424Z"
+      "last_checked": "2026-12-25T06:51:21.478Z"
     },
     {
       "goods_no": 5304429,
@@ -1044,7 +992,7 @@
       "lowest_price": 49400,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.422Z"
+      "last_checked": "2026-12-25T06:51:21.474Z"
     },
     {
       "goods_no": 5295279,
@@ -1057,7 +1005,7 @@
       "lowest_price": 45500,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:43.421Z"
+      "last_checked": "2026-12-25T06:51:21.227Z"
     },
     {
       "goods_no": 5294605,
@@ -1070,7 +1018,7 @@
       "lowest_price": 31870,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.172Z"
+      "last_checked": "2026-12-25T06:51:21.224Z"
     },
     {
       "goods_no": 5290721,
@@ -1083,7 +1031,7 @@
       "lowest_price": 57140,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.171Z"
+      "last_checked": "2026-12-25T06:51:21.223Z"
     },
     {
       "goods_no": 5288154,
@@ -1096,7 +1044,7 @@
       "lowest_price": 49390,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:43.169Z"
+      "last_checked": "2026-12-25T06:51:20.975Z"
     },
     {
       "goods_no": 5180505,
@@ -1109,7 +1057,7 @@
       "lowest_price": 13940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.920Z"
+      "last_checked": "2026-12-25T06:51:20.972Z"
     },
     {
       "goods_no": 5152785,
@@ -1122,7 +1070,7 @@
       "lowest_price": 21120,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.919Z"
+      "last_checked": "2026-12-25T06:51:20.858Z"
     },
     {
       "goods_no": 5148062,
@@ -1135,7 +1083,7 @@
       "lowest_price": 55270,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.897Z"
+      "last_checked": "2026-12-25T06:51:20.609Z"
     },
     {
       "goods_no": 5087207,
@@ -1148,7 +1096,7 @@
       "lowest_price": 39900,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:42.649Z"
+      "last_checked": "2026-12-25T06:51:20.607Z"
     },
     {
       "goods_no": 5049024,
@@ -1157,11 +1105,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/5049024",
-      "current_price": 17330,
+      "current_price": 20730,
       "lowest_price": 17330,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.647Z"
+      "last_checked": "2026-12-25T06:51:20.605Z"
     },
     {
       "goods_no": 5045545,
@@ -1174,7 +1122,7 @@
       "lowest_price": 21540,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.645Z"
+      "last_checked": "2026-12-25T06:51:20.357Z"
     },
     {
       "goods_no": 5021834,
@@ -1187,7 +1135,7 @@
       "lowest_price": 28770,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.396Z"
+      "last_checked": "2026-12-25T06:51:20.355Z"
     },
     {
       "goods_no": 4987284,
@@ -1200,7 +1148,7 @@
       "lowest_price": 26040,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.395Z"
+      "last_checked": "2026-12-25T06:51:20.353Z"
     },
     {
       "goods_no": 4987277,
@@ -1213,7 +1161,7 @@
       "lowest_price": 39810,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.377Z"
+      "last_checked": "2026-12-25T06:51:20.105Z"
     },
     {
       "goods_no": 4929606,
@@ -1226,7 +1174,7 @@
       "lowest_price": 32210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.128Z"
+      "last_checked": "2026-12-25T06:51:20.102Z"
     },
     {
       "goods_no": 4862750,
@@ -1235,11 +1183,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/4862750",
-      "current_price": 32890,
-      "lowest_price": 32890,
+      "current_price": 25560,
+      "lowest_price": 25560,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:42.127Z"
+      "last_checked": "2026-12-25T06:51:20.099Z"
     },
     {
       "goods_no": 4787010,
@@ -1252,7 +1200,7 @@
       "lowest_price": 84500,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:42.125Z"
+      "last_checked": "2026-12-25T06:51:19.853Z"
     },
     {
       "goods_no": 4767951,
@@ -1265,7 +1213,7 @@
       "lowest_price": 31170,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.876Z"
+      "last_checked": "2026-12-25T06:51:19.849Z"
     },
     {
       "goods_no": 4752738,
@@ -1278,7 +1226,7 @@
       "lowest_price": 78400,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:41.874Z"
+      "last_checked": "2026-12-25T06:51:19.847Z"
     },
     {
       "goods_no": 4699443,
@@ -1291,7 +1239,7 @@
       "lowest_price": 15900,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:41.873Z"
+      "last_checked": "2026-12-25T06:51:19.601Z"
     },
     {
       "goods_no": 4663718,
@@ -1304,7 +1252,7 @@
       "lowest_price": 59370,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.624Z"
+      "last_checked": "2026-12-25T06:51:19.596Z"
     },
     {
       "goods_no": 4655025,
@@ -1317,7 +1265,7 @@
       "lowest_price": 20290,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.623Z"
+      "last_checked": "2026-12-25T06:51:19.595Z"
     },
     {
       "goods_no": 4645216,
@@ -1330,7 +1278,7 @@
       "lowest_price": 126750,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:41.621Z"
+      "last_checked": "2026-12-25T06:51:19.350Z"
     },
     {
       "goods_no": 4593461,
@@ -1343,7 +1291,7 @@
       "lowest_price": 15000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:41.372Z"
+      "last_checked": "2026-12-25T06:51:19.345Z"
     },
     {
       "goods_no": 4483656,
@@ -1352,11 +1300,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/4483656",
-      "current_price": 85340,
-      "lowest_price": 85340,
-      "lowest_price_date": "2026-12-23",
+      "current_price": 64860,
+      "lowest_price": 64860,
+      "lowest_price_date": "2026-12-25",
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.370Z"
+      "last_checked": "2026-12-25T06:51:19.342Z"
     },
     {
       "goods_no": 4463982,
@@ -1365,11 +1313,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/4463982",
-      "current_price": 47640,
-      "lowest_price": 47640,
+      "current_price": 43050,
+      "lowest_price": 43050,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.362Z"
+      "last_checked": "2026-12-25T06:51:19.092Z"
     },
     {
       "goods_no": 4400540,
@@ -1382,7 +1330,7 @@
       "lowest_price": 69000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:41.113Z"
+      "last_checked": "2026-12-25T06:51:19.091Z"
     },
     {
       "goods_no": 4356796,
@@ -1395,7 +1343,7 @@
       "lowest_price": 73210,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.112Z"
+      "last_checked": "2026-12-25T06:51:19.089Z"
     },
     {
       "goods_no": 4326393,
@@ -1408,7 +1356,7 @@
       "lowest_price": 33250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:41.110Z"
+      "last_checked": "2026-12-25T06:51:18.841Z"
     },
     {
       "goods_no": 4318462,
@@ -1421,7 +1369,7 @@
       "lowest_price": 39100,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.861Z"
+      "last_checked": "2026-12-25T06:51:18.839Z"
     },
     {
       "goods_no": 4300665,
@@ -1430,11 +1378,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/4300665",
-      "current_price": 48070,
-      "lowest_price": 48070,
+      "current_price": 42730,
+      "lowest_price": 42730,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.860Z"
+      "last_checked": "2026-12-25T06:51:18.837Z"
     },
     {
       "goods_no": 4272768,
@@ -1443,11 +1391,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/4272768",
-      "current_price": 19900,
+      "current_price": 37400,
       "lowest_price": 19900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.829Z"
+      "last_checked": "2026-12-25T06:51:18.588Z"
     },
     {
       "goods_no": 4246352,
@@ -1460,7 +1408,7 @@
       "lowest_price": 31250,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.580Z"
+      "last_checked": "2026-12-25T06:51:18.586Z"
     },
     {
       "goods_no": 4104562,
@@ -1473,7 +1421,7 @@
       "lowest_price": 41140,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.579Z"
+      "last_checked": "2026-12-25T06:51:18.581Z"
     },
     {
       "goods_no": 4042935,
@@ -1486,7 +1434,7 @@
       "lowest_price": 34650,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.342Z"
+      "last_checked": "2026-12-25T06:51:18.334Z"
     },
     {
       "goods_no": 4026545,
@@ -1499,7 +1447,7 @@
       "lowest_price": 47990,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:40.148Z"
+      "last_checked": "2026-12-25T06:51:18.331Z"
     },
     {
       "goods_no": 3982118,
@@ -1512,7 +1460,7 @@
       "lowest_price": 18920,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:40.091Z"
+      "last_checked": "2026-12-25T06:51:18.330Z"
     },
     {
       "goods_no": 3933001,
@@ -1525,7 +1473,7 @@
       "lowest_price": 119000,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:40.075Z"
+      "last_checked": "2026-12-25T06:51:18.081Z"
     },
     {
       "goods_no": 3830107,
@@ -1538,20 +1486,7 @@
       "lowest_price": 40830,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.827Z"
-    },
-    {
-      "goods_no": 3813584,
-      "goods_name": "[VIP] 레글런 컬러 믹스 1992 그래픽 후드 집업 (NAVY)",
-      "brand_name": "트릴리온",
-      "source": "like",
-      "status": "ACTIVE",
-      "url": "https://www.musinsa.com/products/3813584",
-      "current_price": 24900,
-      "lowest_price": 22820,
-      "lowest_price_date": null,
-      "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.825Z"
+      "last_checked": "2026-12-25T06:51:18.080Z"
     },
     {
       "goods_no": 3793560,
@@ -1564,7 +1499,7 @@
       "lowest_price": 44310,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.757Z"
+      "last_checked": "2026-12-25T06:51:18.078Z"
     },
     {
       "goods_no": 3792018,
@@ -1573,11 +1508,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/3792018",
-      "current_price": 37110,
-      "lowest_price": 36560,
+      "current_price": 36180,
+      "lowest_price": 36180,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.508Z"
+      "last_checked": "2026-12-25T06:51:17.829Z"
     },
     {
       "goods_no": 3788359,
@@ -1590,7 +1525,7 @@
       "lowest_price": 80410,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:39.507Z"
+      "last_checked": "2026-12-25T06:51:17.828Z"
     },
     {
       "goods_no": 3774989,
@@ -1603,7 +1538,7 @@
       "lowest_price": 33690,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:39.418Z"
+      "last_checked": "2026-12-25T06:51:17.826Z"
     },
     {
       "goods_no": 3646381,
@@ -1612,11 +1547,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/3646381",
-      "current_price": 52690,
-      "lowest_price": 49010,
+      "current_price": 42510,
+      "lowest_price": 42510,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.221Z"
+      "last_checked": "2026-12-25T06:51:17.577Z"
     },
     {
       "goods_no": 3435698,
@@ -1625,11 +1560,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/3435698",
-      "current_price": 40050,
+      "current_price": 42730,
       "lowest_price": 40050,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.202Z"
+      "last_checked": "2026-12-25T06:51:17.576Z"
     },
     {
       "goods_no": 3155225,
@@ -1638,11 +1573,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/3155225",
-      "current_price": 28760,
+      "current_price": 26690,
       "lowest_price": 26690,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:39.166Z"
+      "last_checked": "2026-12-25T06:51:17.563Z"
     },
     {
       "goods_no": 3155223,
@@ -1655,7 +1590,7 @@
       "lowest_price": 26690,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.953Z"
+      "last_checked": "2026-12-25T06:51:17.315Z"
     },
     {
       "goods_no": 2995103,
@@ -1668,7 +1603,7 @@
       "lowest_price": 19990,
       "lowest_price_date": null,
       "is_sold_out": true,
-      "last_checked": "2026-12-24T06:37:38.950Z"
+      "last_checked": "2026-12-25T06:51:17.313Z"
     },
     {
       "goods_no": 2915811,
@@ -1681,7 +1616,7 @@
       "lowest_price": 56600,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.913Z"
+      "last_checked": "2026-12-25T06:51:17.310Z"
     },
     {
       "goods_no": 2767054,
@@ -1694,7 +1629,7 @@
       "lowest_price": 48650,
       "lowest_price_date": "2026-12-23",
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.702Z"
+      "last_checked": "2026-12-25T06:51:17.062Z"
     },
     {
       "goods_no": 2741521,
@@ -1707,7 +1642,7 @@
       "lowest_price": 48360,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.683Z"
+      "last_checked": "2026-12-25T06:51:17.060Z"
     },
     {
       "goods_no": 2741233,
@@ -1720,7 +1655,7 @@
       "lowest_price": 71900,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.661Z"
+      "last_checked": "2026-12-25T06:51:17.058Z"
     },
     {
       "goods_no": 2725419,
@@ -1733,7 +1668,7 @@
       "lowest_price": 59110,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.450Z"
+      "last_checked": "2026-12-25T06:51:16.809Z"
     },
     {
       "goods_no": 2705799,
@@ -1746,7 +1681,7 @@
       "lowest_price": 39090,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.431Z"
+      "last_checked": "2026-12-25T06:51:16.807Z"
     },
     {
       "goods_no": 2670691,
@@ -1759,7 +1694,7 @@
       "lowest_price": 31670,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.409Z"
+      "last_checked": "2026-12-25T06:51:16.806Z"
     },
     {
       "goods_no": 2559402,
@@ -1768,11 +1703,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/2559402",
-      "current_price": 21710,
+      "current_price": 27940,
       "lowest_price": 21710,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.182Z"
+      "last_checked": "2026-12-25T06:51:16.556Z"
     },
     {
       "goods_no": 2341126,
@@ -1785,7 +1720,7 @@
       "lowest_price": 77420,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.169Z"
+      "last_checked": "2026-12-25T06:51:16.555Z"
     },
     {
       "goods_no": 2156295,
@@ -1794,11 +1729,11 @@
       "source": "like",
       "status": "ACTIVE",
       "url": "https://www.musinsa.com/products/2156295",
-      "current_price": 204880,
-      "lowest_price": 201810,
+      "current_price": 165230,
+      "lowest_price": 165230,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:38.156Z"
+      "last_checked": "2026-12-25T06:51:16.552Z"
     },
     {
       "goods_no": 732703,
@@ -1811,7 +1746,7 @@
       "lowest_price": 50940,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:37.919Z"
+      "last_checked": "2026-12-25T06:51:16.303Z"
     },
     {
       "goods_no": 595040,
@@ -1824,7 +1759,7 @@
       "lowest_price": 200620,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:37.905Z"
+      "last_checked": "2026-12-25T06:51:16.301Z"
     },
     {
       "goods_no": 595038,
@@ -1837,7 +1772,72 @@
       "lowest_price": 200620,
       "lowest_price_date": null,
       "is_sold_out": false,
-      "last_checked": "2026-12-24T06:37:37.521Z"
+      "last_checked": "2026-12-25T06:51:16.273Z"
+    },
+    {
+      "goods_no": 5600537,
+      "goods_name": "[VIP] 마운틴 윈터 부츠 R25U101 (블랙 스웨이드)",
+      "brand_name": "로맨틱무브",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/5600537",
+      "current_price": 85960,
+      "lowest_price": 85960,
+      "lowest_price_date": "2026-12-23",
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:50:44.004Z"
+    },
+    {
+      "goods_no": 3813584,
+      "goods_name": "[VIP] 레글런 컬러 믹스 1992 그래픽 후드 집업 (NAVY)",
+      "brand_name": "트릴리온",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/3813584",
+      "current_price": 24900,
+      "lowest_price": 22820,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:50:44.004Z"
+    },
+    {
+      "goods_no": 6078643,
+      "goods_name": "[VIP] [이도현 PICK] 커브드 데님 팬츠 (8 colors)",
+      "brand_name": "무신사 스탠다드",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/6078643",
+      "current_price": 36200,
+      "lowest_price": 36200,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:50:44.003Z"
+    },
+    {
+      "goods_no": 5947867,
+      "goods_name": "[VIP] 카우 위빙 레더 벨트 [BLACK]",
+      "brand_name": "드로우핏",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/5947867",
+      "current_price": 29890,
+      "lowest_price": 29440,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:50:44.003Z"
+    },
+    {
+      "goods_no": 6976459,
+      "goods_name": "[VIP] [6.5CM UP] 논슬립 러기드 스웨이드 뮬_브라운",
+      "brand_name": "트릴리온",
+      "source": "like",
+      "status": "UNLIKED",
+      "url": "https://www.musinsa.com/products/6976459",
+      "current_price": 52130,
+      "lowest_price": 51350,
+      "lowest_price_date": null,
+      "is_sold_out": false,
+      "last_checked": "2026-12-25T06:50:43.908Z"
     },
     {
       "goods_no": 4309651,
